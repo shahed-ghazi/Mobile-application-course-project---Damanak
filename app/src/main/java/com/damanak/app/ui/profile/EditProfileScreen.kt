@@ -1,4 +1,4 @@
-package com.example.ui
+package com.damanak.app.ui.profile
 
 
 import androidx.compose.foundation.background
