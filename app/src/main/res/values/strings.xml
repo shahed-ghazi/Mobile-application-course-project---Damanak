@@ -17,8 +17,13 @@
     <string name="onboarding_button_start">ابدأ</string>
     <string name="onboarding_button_skip">تخطي</string>
 
-    <!-- Header -->
+    <!-- Shared Components -->
     <string name="back_button_desc">رجوع</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_search">بحث</string>
+    <string name="nav_notifications">تنبيهات</string>
+    <string name="nav_profile">حسابي</string>
+    <string name="loading_message">جاري التحميل…</string>
 
     <!-- Transfer Screen -->
     <string name="transfer_title">نقل الملكية الذكي</string>
@@ -32,6 +37,8 @@
     <string name="transfer_shield_icon_desc">رمز الأمان</string>
     <string name="transfer_qr_icon_desc">رمز QR</string>
     <string name="transfer_share_icon_desc">رمز المشاركة</string>
+    <string name="transfer_sample_device_name">iPhone 15 Pro</string>
+    <string name="transfer_sample_device_details">تيتانيوم طبيعي · ٢٥٦ جيجابايت</string>
 
     <!-- Care Schedule Screen -->
     <string name="care_title">جدولة الصيانة الوقائية</string>
@@ -48,4 +55,6 @@
     <string name="care_chevron_desc">قائمة التذكير</string>
     <string name="care_check_desc">محدد</string>
     <string name="care_calendar_desc">رمز التقويم</string>
+    <string name="care_sample_device_name">iPhone 15 Pro</string>
+    <string name="care_sample_task">فحص البطارية وتنظيف الجهاز</string>
 </resources>
