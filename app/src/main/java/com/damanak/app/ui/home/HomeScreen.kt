@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.damanak.app.ui.components.DamanakBottomBar
 import java.time.LocalDate
 
 private val NavyDark = Color(0xFF111827)
@@ -91,32 +92,10 @@ fun HomeScreen(
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = CardWhite) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Default.Home, contentDescription = "الرئيسية") },
-                    label = { Text("الرئيسية", fontSize = 11.sp) }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { onTabClick(1) },
-                    icon = { Icon(Icons.Default.Search, contentDescription = "بحث") },
-                    label = { Text("بحث", fontSize = 11.sp) }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { onTabClick(2) },
-                    icon = { Icon(Icons.Default.Notifications, contentDescription = "تنبيهات") },
-                    label = { Text("تنبيهات", fontSize = 11.sp) }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { onTabClick(3) },
-                    icon = { Icon(Icons.Default.Person, contentDescription = "حسابي") },
-                    label = { Text("حسابي", fontSize = 11.sp) }
-                )
-            }
+            DamanakBottomBar(
+                selectedTab = 0,
+                onTabClick = onTabClick
+            )
         }
     ) { innerPadding ->
         Column(
@@ -261,7 +240,7 @@ private fun SummaryStat(count: String, label: String, color: Color) {
 }
 
 @Composable
-private fun WarrantyCardItem(
+internal fun WarrantyCardItem(
     item: WarrantyItem,
     today: LocalDate,
     onClick: () -> Unit

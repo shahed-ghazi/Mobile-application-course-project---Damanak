@@ -57,4 +57,15 @@
     <string name="care_calendar_desc">رمز التقويم</string>
     <string name="care_sample_device_name">iPhone 15 Pro</string>
     <string name="care_sample_task">فحص البطارية وتنظيف الجهاز</string>
+
+    <!-- Search screen -->
+    <string name="search_placeholder">ابحث باسم المنتج أو المتجر</string>
+    <string name="search_filter_status_label">تصفية حسب الحالة</string>
+    <string name="search_sort_label">ترتيب حسب</string>
+    <string name="search_sort_expiry_soon">الأقرب انتهاء</string>
+    <string name="search_sort_newest">الأحدث إضافة</string>
+    <string name="search_sort_alphabetical">أبجدي</string>
+    <string name="search_results_count">%d نتيجة</string>
+    <string name="search_empty_results">ما فيه نتائج</string>
+    <string name="search_icon_desc">رمز البحث</string>
 </resources>
