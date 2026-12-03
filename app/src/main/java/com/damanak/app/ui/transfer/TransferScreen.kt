@@ -29,12 +29,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -42,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.damanak.app.R
 import com.damanak.app.ui.components.DamanakHeader
@@ -51,19 +50,42 @@ import com.damanak.app.ui.theme.CairoFontFamily
 import com.damanak.app.ui.theme.DamanakTheme
 import com.damanak.app.ui.theme.HeroBackground
 import com.damanak.app.ui.theme.Navy900
+import com.damanak.app.ui.theme.Neutral300
 import com.damanak.app.ui.theme.Neutral500
+import com.damanak.app.ui.theme.Surface
+
+@Composable
+fun TransferRoute(
+    productId: String,
+    onBack: () -> Unit,
+    viewModel: TransferViewModel = viewModel(factory = TransferViewModel.factory(productId))
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    TransferScreen(
+        uiState = uiState,
+        onBack = onBack,
+        onShareClick = {
+            val sendIntent = Intent().apply {
+                action = Intent.ACTION_SEND
+                putExtra(Intent.EXTRA_TEXT, uiState.transferLink)
+                type = "text/plain"
+            }
+            val shareIntent = Intent.createChooser(sendIntent, null)
+            context.startActivity(shareIntent)
+        }
+    )
+}
 
 @Composable
 fun TransferScreen(
-    productId: String = "sample-id",
-    onBack: () -> Unit = {},
-    viewModel: TransferViewModel = viewModel(factory = TransferViewModel.factory(productId))
+    uiState: TransferUiState,
+    onBack: () -> Unit,
+    onShareClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
-
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(Background)
     ) {
@@ -111,8 +133,8 @@ fun TransferScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Color(0xFFE5DFD7))
+                colors = CardDefaults.cardColors(containerColor = Surface),
+                border = BorderStroke(1.dp, Neutral300)
             ) {
                 Column(
                     modifier = Modifier
@@ -152,7 +174,7 @@ fun TransferScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                colors = CardDefaults.cardColors(containerColor = Surface)
             ) {
                 Row(
                     modifier = Modifier
@@ -245,22 +267,14 @@ fun TransferScreen(
                 .navigationBarsPadding()
         ) {
             Button(
-                onClick = {
-                    val sendIntent = Intent().apply {
-                        action = Intent.ACTION_SEND
-                        putExtra(Intent.EXTRA_TEXT, uiState.transferLink)
-                        type = "text/plain"
-                    }
-                    val shareIntent = Intent.createChooser(sendIntent, null)
-                    context.startActivity(shareIntent)
-                },
+                onClick = onShareClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Navy900,
-                    contentColor = Color.White
+                    contentColor = Surface
                 )
             ) {
                 Row(
@@ -270,7 +284,7 @@ fun TransferScreen(
                     Icon(
                         imageVector = Icons.Outlined.Share,
                         contentDescription = stringResource(R.string.transfer_share_icon_desc),
-                        tint = Color.White,
+                        tint = Surface,
                         modifier = Modifier.size(20.dp)
                     )
 
@@ -281,7 +295,7 @@ fun TransferScreen(
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp
                         ),
-                        color = Color.White
+                        color = Surface
                     )
                 }
             }
@@ -294,8 +308,13 @@ fun TransferScreen(
 fun TransferScreenPreview() {
     DamanakTheme {
         TransferScreen(
-            productId = "sample-123",
-            onBack = {}
+            uiState = TransferUiState(
+                deviceName = "iPhone 15 Pro",
+                deviceDetails = "تيتانيوم طبيعي · ٢٥٦ جيجابايت",
+                transferLink = "https://damanak.app/transfer/sample-123"
+            ),
+            onBack = {},
+            onShareClick = {}
         )
     }
 }
