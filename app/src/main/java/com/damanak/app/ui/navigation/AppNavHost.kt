@@ -14,7 +14,7 @@ import com.damanak.app.ui.addedit.AddEditWarrantyScreen
 import com.damanak.app.ui.auth.PasswordResetScreen
 import com.damanak.app.ui.auth.SignInScreen
 import com.damanak.app.ui.auth.SignUpScreen
-import com.damanak.app.ui.care.CareScheduleScreen
+import com.damanak.app.ui.care.CareScheduleRoute
 import com.damanak.app.ui.components.PlaceholderScreen
 import com.damanak.app.ui.detail.WarrantyDetailScreen
 import com.damanak.app.ui.home.HomeScreen
@@ -22,7 +22,7 @@ import com.damanak.app.ui.onboarding.OnboardingScreen
 import com.damanak.app.ui.profile.EditProfileScreen
 import com.damanak.app.ui.profile.ProfileScreen
 import com.damanak.app.ui.splash.SplashScreen
-import com.damanak.app.ui.transfer.TransferScreen
+import com.damanak.app.ui.transfer.TransferRoute
 
 @Composable
 fun AppNavHost(
@@ -155,7 +155,7 @@ fun AppNavHost(
 
         composable(Routes.TRANSFER) { backStackEntry ->
             val productId = backStackEntry.arguments?.getString("productId") ?: ""
-            TransferScreen(
+            TransferRoute(
                 productId = productId,
                 onBack = { navController.popBackStack() }
             )
@@ -163,7 +163,7 @@ fun AppNavHost(
 
         composable(Routes.CARE_SCHEDULE) { backStackEntry ->
             val productId = backStackEntry.arguments?.getString("productId") ?: ""
-            CareScheduleScreen(
+            CareScheduleRoute(
                 productId = productId,
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() }

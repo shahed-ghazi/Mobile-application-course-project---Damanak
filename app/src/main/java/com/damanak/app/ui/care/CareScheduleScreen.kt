@@ -34,18 +34,17 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.damanak.app.R
 import com.damanak.app.ui.components.DamanakHeader
@@ -55,20 +54,46 @@ import com.damanak.app.ui.theme.CairoFontFamily
 import com.damanak.app.ui.theme.DamanakTheme
 import com.damanak.app.ui.theme.HeroBackground
 import com.damanak.app.ui.theme.Navy900
+import com.damanak.app.ui.theme.Neutral200
+import com.damanak.app.ui.theme.Neutral300
 import com.damanak.app.ui.theme.Neutral500
 import com.damanak.app.ui.theme.Neutral700
+import com.damanak.app.ui.theme.StatusActive
+import com.damanak.app.ui.theme.Surface
+
+@Composable
+fun CareScheduleRoute(
+    productId: String,
+    onBack: () -> Unit,
+    onSaved: () -> Unit,
+    viewModel: CareScheduleViewModel = viewModel(factory = CareScheduleViewModel.factory(productId))
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    CareScheduleScreen(
+        uiState = uiState,
+        onBack = onBack,
+        onToggleDropdown = viewModel::toggleDropdown,
+        onSelectInterval = viewModel::selectInterval,
+        onAlertsChange = viewModel::setAlertsEnabled,
+        onSave = {
+            viewModel.save()
+            onSaved()
+        }
+    )
+}
 
 @Composable
 fun CareScheduleScreen(
-    productId: String = "sample-id",
-    onBack: () -> Unit = {},
-    onSaved: () -> Unit = {},
-    viewModel: CareScheduleViewModel = viewModel(factory = CareScheduleViewModel.factory(productId))
+    uiState: CareScheduleUiState,
+    onBack: () -> Unit,
+    onToggleDropdown: () -> Unit,
+    onSelectInterval: (CareInterval) -> Unit,
+    onAlertsChange: (Boolean) -> Unit,
+    onSave: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(Background)
     ) {
@@ -138,8 +163,8 @@ fun CareScheduleScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Color(0xFFE5DFD7))
+                colors = CardDefaults.cardColors(containerColor = Surface),
+                border = BorderStroke(1.dp, Neutral300)
             ) {
                 Column(
                     modifier = Modifier
@@ -178,8 +203,8 @@ fun CareScheduleScreen(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp)),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Color(0xFFD1D5DB))
+                        colors = CardDefaults.cardColors(containerColor = Surface),
+                        border = BorderStroke(1.dp, Neutral300)
                     ) {
                         Column {
                             // Header row
@@ -187,7 +212,7 @@ fun CareScheduleScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(52.dp)
-                                    .clickable { viewModel.toggleDropdown() }
+                                    .clickable { onToggleDropdown() }
                                     .padding(horizontal = 14.dp),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -218,7 +243,7 @@ fun CareScheduleScreen(
                             // Options when expanded
                             if (uiState.isDropdownExpanded) {
                                 HorizontalDivider(
-                                    color = Color(0xFFE5E7EB),
+                                    color = Neutral200,
                                     thickness = 1.dp
                                 )
 
@@ -228,8 +253,8 @@ fun CareScheduleScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(47.dp)
-                                            .background(if (isSelected) HeroBackground else Color.White)
-                                            .clickable { viewModel.selectInterval(interval) }
+                                            .background(if (isSelected) HeroBackground else Surface)
+                                            .clickable { onSelectInterval(interval) }
                                             .padding(horizontal = 14.dp),
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         verticalAlignment = Alignment.CenterVertically
@@ -261,7 +286,7 @@ fun CareScheduleScreen(
                     }
 
                     HorizontalDivider(
-                        color = Color(0xFFE5E7EB),
+                        color = Neutral200,
                         thickness = 1.dp
                     )
 
@@ -296,18 +321,18 @@ fun CareScheduleScreen(
                                     fontWeight = FontWeight.Normal,
                                     fontSize = 12.sp
                                 ),
-                                color = if (uiState.alertsEnabled) Color(0xFF15803D) else Neutral500
+                                color = if (uiState.alertsEnabled) StatusActive else Neutral500
                             )
                         }
 
                         Switch(
                             checked = uiState.alertsEnabled,
-                            onCheckedChange = { viewModel.setAlertsEnabled(it) },
+                            onCheckedChange = onAlertsChange,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = Color(0xFF22C55E),
-                                uncheckedThumbColor = Color.White,
-                                uncheckedTrackColor = Color(0xFFD1D5DB)
+                                checkedThumbColor = Surface,
+                                checkedTrackColor = StatusActive,
+                                uncheckedThumbColor = Surface,
+                                uncheckedTrackColor = Neutral300
                             )
                         )
                     }
@@ -320,7 +345,7 @@ fun CareScheduleScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFFEFFAF2))
+                        .background(StatusActive.copy(alpha = 0.1f))
                         .padding(14.dp)
                 ) {
                     Row(
@@ -339,7 +364,7 @@ fun CareScheduleScreen(
                                     fontWeight = FontWeight.Normal,
                                     fontSize = 12.sp
                                 ),
-                                color = Color(0xFF15803D)
+                                color = StatusActive
                             )
 
                             Text(
@@ -356,7 +381,7 @@ fun CareScheduleScreen(
                         Icon(
                             imageVector = Icons.Outlined.EventAvailable,
                             contentDescription = stringResource(R.string.care_calendar_desc),
-                            tint = Color(0xFF15803D),
+                            tint = StatusActive,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -372,17 +397,14 @@ fun CareScheduleScreen(
                 .navigationBarsPadding()
         ) {
             Button(
-                onClick = {
-                    viewModel.save()
-                    onSaved()
-                },
+                onClick = onSave,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Navy900,
-                    contentColor = Color.White
+                    contentColor = Surface
                 )
             ) {
                 Text(
@@ -392,7 +414,7 @@ fun CareScheduleScreen(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
                     ),
-                    color = Color.White
+                    color = Surface
                 )
             }
         }
@@ -404,9 +426,19 @@ fun CareScheduleScreen(
 fun CareScheduleScreenPreview() {
     DamanakTheme {
         CareScheduleScreen(
-            productId = "sample-123",
+            uiState = CareScheduleUiState(
+                deviceName = "iPhone 15 Pro",
+                careTask = "فحص البطارية وتنظيف الجهاز",
+                selectedInterval = CareInterval.THREE_MONTHS,
+                isDropdownExpanded = false,
+                alertsEnabled = true,
+                nextReminderDate = "٦ فبراير ٢٠٢٧"
+            ),
             onBack = {},
-            onSaved = {}
+            onToggleDropdown = {},
+            onSelectInterval = {},
+            onAlertsChange = {},
+            onSave = {}
         )
     }
 }
