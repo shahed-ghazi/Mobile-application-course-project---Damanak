@@ -24,6 +24,7 @@ import com.damanak.app.ui.profile.ProfileScreen
 import com.damanak.app.ui.splash.SplashScreen
 import com.damanak.app.ui.transfer.TransferRoute
 import com.damanak.app.ui.search.SearchRoute
+import com.damanak.app.ui.notifications.NotificationsRoute
 
 @Composable
 fun AppNavHost(
@@ -140,9 +141,17 @@ fun AppNavHost(
             )
         }
 
-        // Not built yet (planned for the next milestone)
         composable(Routes.NOTIFICATIONS) {
-            PlaceholderScreen(title = Routes.NOTIFICATIONS)
+            NotificationsRoute(
+                onOpenWarranty = { id -> navController.navigate(Routes.detail(id.toString())) },
+                onTabClick = { tab ->
+                    when (tab) {
+                        0 -> navController.popBackStack(Routes.HOME, inclusive = false)
+                        1 -> navController.navigate(Routes.SEARCH) { launchSingleTop = true }
+                        3 -> navController.navigate(Routes.PROFILE) { launchSingleTop = true }
+                    }
+                }
+            )
         }
 
         composable(Routes.SEARCH) {
