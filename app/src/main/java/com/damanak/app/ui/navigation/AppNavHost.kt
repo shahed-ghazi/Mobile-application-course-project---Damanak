@@ -23,6 +23,7 @@ import com.damanak.app.ui.profile.EditProfileScreen
 import com.damanak.app.ui.profile.ProfileScreen
 import com.damanak.app.ui.splash.SplashScreen
 import com.damanak.app.ui.transfer.TransferRoute
+import com.damanak.app.ui.search.SearchRoute
 
 @Composable
 fun AppNavHost(
@@ -145,7 +146,13 @@ fun AppNavHost(
         }
 
         composable(Routes.SEARCH) {
-            PlaceholderScreen(title = Routes.SEARCH)
+            SearchRoute(
+                onOpenWarranty = { id -> navController.navigate(Routes.detail(id)) },
+                onTabClick = { tab -> when (tab) {
+                    0 -> navController.popBackStack(Routes.HOME, inclusive = false)
+                    2 -> navController.navigate(Routes.NOTIFICATIONS) { launchSingleTop = true }
+                    3 -> navController.navigate(Routes.PROFILE) { launchSingleTop = true }
+                } })
         }
 
         composable(Routes.MAINTENANCE_LOG) { backStackEntry ->
