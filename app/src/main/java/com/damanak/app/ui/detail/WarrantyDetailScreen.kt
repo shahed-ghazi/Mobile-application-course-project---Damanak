@@ -17,17 +17,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.damanak.app.R
+import com.damanak.app.ui.theme.DamanakTheme
 import kotlinx.coroutines.delay
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 private val Navy = Color(0xFF181C27)
 private val Bg = Color(0xFFF7F5F3)
@@ -38,7 +44,7 @@ private val LightRed = Color(0xFFFCE5E5)
 private val Muted = Color(0xFF9296A0)
 private val BorderColor = Color(0xFFE5E7EB)
 
-data class ServiceVisit(
+internal data class VisitItem(
     val date: String,
     val description: String,
     val covered: Boolean,
@@ -47,7 +53,10 @@ data class ServiceVisit(
 
 @Composable
 fun WarrantyDetailScreen(
-    onNavigateHome: () -> Unit = {}
+    onNavigateHome: () -> Unit = {},
+    onOpenMaintenanceLog: () -> Unit = {},
+    onOpenCareSchedule: () -> Unit = {},
+    onOpenTransfer: () -> Unit = {}
 ) {
     var productName by remember {
         mutableStateOf("آيفون 15 برو")
@@ -83,13 +92,13 @@ fun WarrantyDetailScreen(
 
     val visits = remember {
         mutableStateListOf(
-            ServiceVisit(
+            VisitItem(
                 date = "2026-03-12",
                 description = "الشاشة لا تعمل",
                 covered = true,
                 cost = 0.0
             ),
-            ServiceVisit(
+            VisitItem(
                 date = "2026-03-20",
                 description = "كسر في الشاشة",
                 covered = false,
@@ -100,10 +109,15 @@ fun WarrantyDetailScreen(
 
     val daysRemaining = remember(expiryDate) {
         try {
-            ChronoUnit.DAYS.between(
-                LocalDate.now(),
-                LocalDate.parse(expiryDate)
-            )
+            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
+            val expiry = sdf.parse(expiryDate)
+            val todayDate = sdf.parse(sdf.format(Date()))
+            if (expiry != null && todayDate != null) {
+                val diffMs = expiry.time - todayDate.time
+                TimeUnit.MILLISECONDS.toDays(diffMs)
+            } else {
+                0L
+            }
         } catch (_: Exception) {
             0L
         }
@@ -380,6 +394,24 @@ fun WarrantyDetailScreen(
                 showEdit = true
             }
 
+            Spacer(Modifier.height(12.dp))
+
+            OutlineAction(stringResource(R.string.detail_full_maintenance_log)) {
+                onOpenMaintenanceLog()
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            OutlineAction(stringResource(R.string.detail_preventive_maintenance_schedule)) {
+                onOpenCareSchedule()
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            OutlineAction(stringResource(R.string.detail_transfer_ownership)) {
+                onOpenTransfer()
+            }
+
             Spacer(Modifier.height(35.dp))
         }
     }
@@ -522,7 +554,7 @@ private fun SectionTitle(title: String) {
 }
 
 @Composable
-private fun VisitCard(visit: ServiceVisit) {
+internal fun VisitCard(visit: VisitItem) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -773,12 +805,12 @@ private fun DamanakDialogFrame(
 
 // Add maintenance visit
 @Composable
-private fun AddVisitDialog(
+internal fun AddVisitDialog(
     onDismiss: () -> Unit,
-    onSave: (ServiceVisit) -> Unit
+    onSave: (VisitItem) -> Unit
 ) {
     val today = remember {
-        LocalDate.now().toString()
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
     }
 
     var date by remember {
@@ -801,15 +833,20 @@ private fun AddVisitDialog(
         mutableStateOf(false)
     }
 
-    val parsedDate = try {
-        LocalDate.parse(date)
-    } catch (_: Exception) {
-        null
+    val validDate = remember(date) {
+        try {
+            if (date.length == 10) {
+                val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
+                val parsed = sdf.parse(date)
+                val todayDate = sdf.parse(sdf.format(Date()))
+                parsed != null && todayDate != null && !parsed.after(todayDate)
+            } else {
+                false
+            }
+        } catch (_: Exception) {
+            false
+        }
     }
-
-    val validDate =
-        parsedDate != null &&
-                !parsedDate.isAfter(LocalDate.now())
 
     val costNumber = cost.trim().toDoubleOrNull()
 
@@ -830,7 +867,7 @@ private fun AddVisitDialog(
                 validCost
             ) {
                 onSave(
-                    ServiceVisit(
+                    VisitItem(
                         date = date,
                         description = description.trim(),
                         covered = covered,
@@ -946,11 +983,17 @@ private fun EditWarrantyDialog(
         mutableStateOf(false)
     }
 
-    val validExpiry = try {
-        LocalDate.parse(expiry)
-        true
-    } catch (_: Exception) {
-        false
+    val validExpiry = remember(expiry) {
+        try {
+            if (expiry.length == 10) {
+                val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
+                sdf.parse(expiry) != null
+            } else {
+                false
+            }
+        } catch (_: Exception) {
+            false
+        }
     }
 
     DamanakDialogFrame(
@@ -1020,5 +1063,13 @@ private fun EditWarrantyDialog(
                     "YYYY-MM-DD"
                 }
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun WarrantyDetailScreenPreview() {
+    DamanakTheme {
+        WarrantyDetailScreen()
     }
 }

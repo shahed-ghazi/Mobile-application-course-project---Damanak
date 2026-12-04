@@ -15,9 +15,9 @@ import com.damanak.app.ui.auth.PasswordResetScreen
 import com.damanak.app.ui.auth.SignInScreen
 import com.damanak.app.ui.auth.SignUpScreen
 import com.damanak.app.ui.care.CareScheduleRoute
-import com.damanak.app.ui.components.PlaceholderScreen
 import com.damanak.app.ui.detail.WarrantyDetailScreen
 import com.damanak.app.ui.home.HomeScreen
+import com.damanak.app.ui.maintenance.MaintenanceLogRoute
 import com.damanak.app.ui.onboarding.OnboardingScreen
 import com.damanak.app.ui.profile.EditProfileScreen
 import com.damanak.app.ui.profile.ProfileScreen
@@ -113,9 +113,13 @@ fun AppNavHost(
             )
         }
 
-        composable(Routes.DETAIL) {
+        composable(Routes.DETAIL) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getString("productId") ?: ""
             WarrantyDetailScreen(
-                onNavigateHome = { navController.popBackStack(Routes.HOME, inclusive = false) }
+                onNavigateHome = { navController.popBackStack(Routes.HOME, inclusive = false) },
+                onOpenMaintenanceLog = { navController.navigate(Routes.maintenanceLog(productId)) },
+                onOpenCareSchedule = { navController.navigate(Routes.careSchedule(productId)) },
+                onOpenTransfer = { navController.navigate(Routes.transfer(productId)) }
             )
         }
 
@@ -166,7 +170,10 @@ fun AppNavHost(
 
         composable(Routes.MAINTENANCE_LOG) { backStackEntry ->
             val productId = backStackEntry.arguments?.getString("productId") ?: ""
-            PlaceholderScreen(title = "Maintenance Log: $productId")
+            MaintenanceLogRoute(
+                productId = productId,
+                onBack = { navController.popBackStack() }
+            )
         }
 
         composable(Routes.TRANSFER) { backStackEntry ->
