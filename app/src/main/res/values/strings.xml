@@ -68,4 +68,13 @@
     <string name="search_results_count">%d نتيجة</string>
     <string name="search_empty_results">ما فيه نتائج</string>
     <string name="search_icon_desc">رمز البحث</string>
+
+    <!-- Notifications screen -->
+    <string name="notifications_title">التنبيهات</string>
+    <string name="notifications_new_count">%d تنبيهات جديدة</string>
+    <string name="notifications_section_today">اليوم</string>
+    <string name="notifications_section_this_week">هذا الأسبوع</string>
+    <string name="notifications_section_older">أقدم</string>
+    <string name="notifications_empty_title">ما عندك تنبيهات</string>
+    <string name="notifications_bell_icon_desc">رمز التنبيهات</string>
 </resources>
