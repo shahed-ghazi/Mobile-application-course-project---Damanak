@@ -77,4 +77,16 @@
     <string name="notifications_section_older">أقدم</string>
     <string name="notifications_empty_title">ما عندك تنبيهات</string>
     <string name="notifications_bell_icon_desc">رمز التنبيهات</string>
+
+    <!-- Maintenance log screen -->
+    <string name="maintenance_log_title">سجل الصيانة</string>
+    <string name="maintenance_log_visits_count">عدد الزيارات</string>
+    <string name="maintenance_log_covered_count">مشمولة بالضمان</string>
+    <string name="maintenance_log_total_paid">المدفوع</string>
+    <string name="maintenance_log_currency_format">%s ر.س</string>
+    <string name="maintenance_log_empty">ما فيه زيارات صيانة للحين</string>
+    <string name="maintenance_log_add_button">إضافة زيارة</string>
+    <string name="detail_full_maintenance_log">سجل الصيانة الكامل</string>
+    <string name="detail_preventive_maintenance_schedule">جدول الصيانة الوقائية</string>
+    <string name="detail_transfer_ownership">نقل الملكية</string>
 </resources>
