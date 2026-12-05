@@ -6,11 +6,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.damanak.app.data.local.dao.UserDao
 import com.damanak.app.data.local.dao.StoreDao
+import com.damanak.app.data.local.dao.WarrantyDao
 import com.damanak.app.data.local.entity.User
 import com.damanak.app.data.local.entity.Store
+import com.damanak.app.data.local.entity.Warranty
 
 @Database(
-    entities = [User::class, Store::class],
+    entities = [User::class, Store::class, Warranty::class],
     version = 1,
     exportSchema = false
 )
@@ -18,6 +20,7 @@ abstract class DamanakDatabase : RoomDatabase() {
 
     abstract fun userDao(): UserDao
     abstract fun storeDao(): StoreDao
+    abstract fun warrantyDao(): WarrantyDao
 
     companion object {
         @Volatile private var INSTANCE: DamanakDatabase? = null
