@@ -9,12 +9,14 @@ import com.damanak.app.data.local.dao.StoreDao
 import com.damanak.app.data.local.dao.WarrantyDao
 import com.damanak.app.data.local.dao.ServiceVisitDao
 import com.damanak.app.data.local.dao.MaintenanceTaskDao
+import com.damanak.app.data.local.dao.OwnershipTransferDao
 import com.damanak.app.data.local.dao.ReminderDao
 import com.damanak.app.data.local.entity.User
 import com.damanak.app.data.local.entity.Store
 import com.damanak.app.data.local.entity.Warranty
 import com.damanak.app.data.local.entity.ServiceVisit
 import com.damanak.app.data.local.entity.MaintenanceTask
+import com.damanak.app.data.local.entity.OwnershipTransfer
 import com.damanak.app.data.local.entity.Reminder
 
 @Database(
@@ -24,6 +26,7 @@ import com.damanak.app.data.local.entity.Reminder
         Warranty::class,
         ServiceVisit::class,
         MaintenanceTask::class,
+        OwnershipTransfer::class,
         Reminder::class
     ],
     version = 1,
@@ -36,6 +39,7 @@ abstract class DamanakDatabase : RoomDatabase() {
     abstract fun warrantyDao(): WarrantyDao
     abstract fun serviceVisitDao(): ServiceVisitDao
     abstract fun maintenanceTaskDao(): MaintenanceTaskDao
+    abstract fun ownershipTransferDao(): OwnershipTransferDao
     abstract fun reminderDao(): ReminderDao
 
     companion object {
