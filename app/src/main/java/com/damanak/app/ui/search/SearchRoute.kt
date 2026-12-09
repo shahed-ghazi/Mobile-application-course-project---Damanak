@@ -9,7 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun SearchRoute(
     onOpenWarranty: (String) -> Unit,
     onTabClick: (Int) -> Unit,
-    viewModel: SearchViewModel = viewModel()
+    viewModel: SearchViewModel = viewModel(factory = SearchViewModel.factory())
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     SearchScreen(

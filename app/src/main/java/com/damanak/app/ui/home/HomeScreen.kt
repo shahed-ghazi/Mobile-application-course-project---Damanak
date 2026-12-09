@@ -52,7 +52,7 @@ enum class HomeFilter(val labelAr: String) {
 @Composable
 fun HomeScreen(
     userName: String = "شهد",
-    warranties: List<WarrantyItem> = sampleWarranties(),
+    warranties: List<WarrantyItem>,
     isOffline: Boolean = false,
     onAddClick: () -> Unit = {},
     onWarrantyClick: (WarrantyItem) -> Unit = {},
@@ -402,5 +402,7 @@ fun sampleWarranties(): List<WarrantyItem> {
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
-    HomeScreen()
+    HomeScreen(
+        warranties = sampleWarranties()
+    )
 }
