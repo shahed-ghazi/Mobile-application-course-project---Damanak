@@ -2,11 +2,24 @@ package com.damanak.app.ui.maintenance
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.damanak.app.data.local.DamanakDatabase
+import com.damanak.app.data.local.entity.ServiceVisit
+import com.damanak.app.data.repository.ServiceVisitRepository
+import com.damanak.app.data.repository.WarrantyRepository
 import com.damanak.app.ui.detail.VisitItem
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 internal data class MaintenanceLogUiState(
     val productName: String = "",
@@ -17,80 +30,88 @@ internal data class MaintenanceLogUiState(
 )
 
 internal class MaintenanceLogViewModel(
-    val productId: String
+    private val warrantyId: Long,
+    private val warrantyRepository: WarrantyRepository,
+    private val serviceVisitRepository: ServiceVisitRepository
 ) : ViewModel() {
 
-    // TODO: replace with ServiceVisitRepository when the ServiceVisit Room table is merged
-    private val initialVisits = listOf(
-        VisitItem(
-            date = "2026-03-20",
-            description = "كسر في الشاشة",
-            covered = false,
-            cost = 350.0
-        ),
-        VisitItem(
-            date = "2026-03-12",
-            description = "الشاشة لا تعمل",
-            covered = true,
-            cost = 0.0
-        ),
-        VisitItem(
-            date = "2026-01-15",
-            description = "فحص الصوت والسماعات",
-            covered = true,
-            cost = 0.0
-        )
-    )
+    private val _showAddDialog = MutableStateFlow(false)
 
-    private val _uiState = MutableStateFlow(
-        createUiState(
-            productName = "آيفون 15 برو",
-            rawVisits = initialVisits
+    val uiState: StateFlow<MaintenanceLogUiState> = combine(
+        warrantyRepository.getById(warrantyId),
+        serviceVisitRepository.getForWarranty(warrantyId),
+        _showAddDialog
+    ) { warranty, serviceVisits, showAddDialog ->
+        val productName = warranty?.productName ?: ""
+        val visitItems = serviceVisits.map { visit ->
+            val visitLocalDate = Instant.ofEpochMilli(visit.visitDate)
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate()
+            VisitItem(
+                date = visitLocalDate.toString(),
+                description = visit.description,
+                covered = visit.isCovered,
+                cost = visit.cost ?: 0.0
+            )
+        }.sortedByDescending { it.date }
+
+        val coveredCount = visitItems.count { it.covered }
+        val totalPaid = visitItems.filter { !it.covered }.sumOf { it.cost }
+
+        MaintenanceLogUiState(
+            productName = productName,
+            visits = visitItems,
+            coveredCount = coveredCount,
+            totalPaid = totalPaid,
+            showAddDialog = showAddDialog
         )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = MaintenanceLogUiState()
     )
-    val uiState: StateFlow<MaintenanceLogUiState> = _uiState.asStateFlow()
 
     fun onAddClick() {
-        _uiState.update { it.copy(showAddDialog = true) }
+        _showAddDialog.update { true }
     }
 
     fun onDismissAdd() {
-        _uiState.update { it.copy(showAddDialog = false) }
+        _showAddDialog.update { false }
     }
 
     fun onSaveVisit(visit: VisitItem) {
-        _uiState.update { currentState ->
-            val updatedVisits = currentState.visits + visit
-            createUiState(
-                productName = currentState.productName,
-                rawVisits = updatedVisits,
-                showAddDialog = false
+        viewModelScope.launch {
+            val visitDateMillis = try {
+                LocalDate.parse(visit.date)
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli()
+            } catch (e: Exception) {
+                System.currentTimeMillis()
+            }
+
+            val serviceVisit = ServiceVisit(
+                warrantyId = warrantyId,
+                visitDate = visitDateMillis,
+                description = visit.description,
+                isCovered = visit.covered,
+                cost = visit.cost
             )
+            serviceVisitRepository.insert(serviceVisit)
+            _showAddDialog.update { false }
         }
     }
 
-    private fun createUiState(
-        productName: String,
-        rawVisits: List<VisitItem>,
-        showAddDialog: Boolean = false
-    ): MaintenanceLogUiState {
-        val sortedVisits = rawVisits.sortedByDescending { it.date }
-        val covered = sortedVisits.count { it.covered }
-        val paid = sortedVisits.filter { !it.covered }.sumOf { it.cost }
-        return MaintenanceLogUiState(
-            productName = productName,
-            visits = sortedVisits,
-            coveredCount = covered,
-            totalPaid = paid,
-            showAddDialog = showAddDialog
-        )
-    }
-
     companion object {
-        fun factory(productId: String): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return MaintenanceLogViewModel(productId) as T
+        fun factory(productId: String): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]!!
+                val db = DamanakDatabase.getDatabase(app)
+                MaintenanceLogViewModel(
+                    productId.toLongOrNull() ?: 0L,
+                    WarrantyRepository(db.warrantyDao()),
+                    ServiceVisitRepository(db.serviceVisitDao())
+                )
             }
         }
     }
