@@ -18,10 +18,10 @@ import com.damanak.app.ui.care.CareScheduleRoute
 import com.damanak.app.ui.detail.WarrantyDetailScreen
 import com.damanak.app.ui.home.HomeScreen
 import com.damanak.app.ui.maintenance.MaintenanceLogRoute
-import com.damanak.app.ui.onboarding.OnboardingScreen
+import com.damanak.app.ui.onboarding.OnboardingRoute
 import com.damanak.app.ui.profile.EditProfileScreen
 import com.damanak.app.ui.profile.ProfileScreen
-import com.damanak.app.ui.splash.SplashScreen
+import com.damanak.app.ui.splash.SplashRoute
 import com.damanak.app.ui.transfer.TransferRoute
 import com.damanak.app.ui.search.SearchRoute
 import com.damanak.app.ui.notifications.NotificationsRoute
@@ -48,9 +48,9 @@ fun AppNavHost(
         modifier = modifier
     ) {
         composable(Routes.SPLASH) {
-            SplashScreen(
-                onSplashFinished = {
-                    navController.navigate(Routes.ONBOARDING) {
+            SplashRoute(
+                onFinished = { loggedIn ->
+                    navController.navigate(if (loggedIn) Routes.HOME else Routes.ONBOARDING) {
                         popUpTo(Routes.SPLASH) { inclusive = true }
                     }
                 }
@@ -58,7 +58,7 @@ fun AppNavHost(
         }
 
         composable(Routes.ONBOARDING) {
-            OnboardingScreen(
+            OnboardingRoute(
                 onFinishOnboarding = {
                     navController.navigate(Routes.AUTH) {
                         popUpTo(Routes.ONBOARDING) { inclusive = true }
