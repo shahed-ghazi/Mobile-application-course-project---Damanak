@@ -10,6 +10,7 @@ data class User(
     val userId: String,
     val fullName: String,
     val email: String,
+    val passwordHash: String,
     val language: String = "ar",
     val lastSyncAt: Long? = null
 )

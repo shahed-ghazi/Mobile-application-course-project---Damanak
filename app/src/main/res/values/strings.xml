@@ -89,4 +89,35 @@
     <string name="detail_full_maintenance_log">سجل الصيانة الكامل</string>
     <string name="detail_preventive_maintenance_schedule">جدول الصيانة الوقائية</string>
     <string name="detail_transfer_ownership">نقل الملكية</string>
+
+    <!-- Auth Screens -->
+    <string name="auth_title">ضمانك</string>
+    <string name="auth_signin_subtitle">تسجيل الدخول إلى حسابك</string>
+    <string name="auth_signup_subtitle">أدخل بياناتك للانضمام إلى منصة ضمانك</string>
+    <string name="auth_reset_subtitle">أدخل بريدك الإلكتروني لاستعادة كلمة المرور</string>
+    <string name="auth_label_fullname">الاسم الكامل</string>
+    <string name="auth_label_email">البريد الإلكتروني</string>
+    <string name="auth_label_password">كلمة المرور</string>
+    <string name="auth_label_confirm_password">تأكيد كلمة المرور</string>
+    <string name="auth_placeholder_fullname">أدخل اسمك الكامل</string>
+    <string name="auth_placeholder_email">example@email.com</string>
+    <string name="auth_placeholder_password">••••••••</string>
+    <string name="auth_forgot_password">نسيت كلمة المرور؟</string>
+    <string name="auth_button_signin">تسجيل الدخول</string>
+    <string name="auth_button_signup">إنشاء الحساب</string>
+    <string name="auth_button_reset">إرسال رابط الاستعادة</string>
+    <string name="auth_no_account">ليس لديك حساب؟ </string>
+    <string name="auth_create_new_account">إنشاء حساب جديد</string>
+    <string name="auth_already_have_account">لديك حساب بالفعل؟ </string>
+    <string name="auth_back_to_signin">العودة لتسجيل الدخول</string>
+
+    <!-- Auth Errors and Info -->
+    <string name="auth_error_name_empty">الرجاء إدخال الاسم الكامل</string>
+    <string name="auth_error_invalid_email">البريد الإلكتروني غير صحيح</string>
+    <string name="auth_error_short_password">يجب أن تكون كلمة المرور ٦ أحرف على الأقل</string>
+    <string name="auth_error_passwords_mismatch">كلمات المرور غير متطابقة</string>
+    <string name="auth_error_email_registered">البريد الإلكتروني مسجل بالفعل</string>
+    <string name="auth_error_wrong_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة</string>
+    <string name="auth_error_email_not_found">البريد الإلكتروني غير مسجل</string>
+    <string name="auth_reset_info_message">ستتوفر خدمة إعادة تعيين كلمة المرور عبر البريد الإلكتروني في إصدار قادم مع المزامنة السحابية.</string>
 </resources>
