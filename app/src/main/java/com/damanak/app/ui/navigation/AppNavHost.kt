@@ -10,7 +10,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.damanak.app.ui.addedit.AddEditWarrantyScreen
+import com.damanak.app.ui.addedit.AddEditWarrantyRoute
 import com.damanak.app.ui.auth.PasswordResetRoute
 import com.damanak.app.ui.auth.SignInRoute
 import com.damanak.app.ui.auth.SignUpRoute
@@ -107,9 +107,9 @@ fun AppNavHost(
         }
 
         composable(Routes.ADD_EDIT) {
-            AddEditWarrantyScreen(
+            AddEditWarrantyRoute(
                 onBackClick = { navController.popBackStack() },
-                onSaveClick = { navController.popBackStack() }
+                onSaved = { navController.popBackStack() }
             )
         }
 

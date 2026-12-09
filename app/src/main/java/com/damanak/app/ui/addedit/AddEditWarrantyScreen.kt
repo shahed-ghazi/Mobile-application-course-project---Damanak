@@ -1,4 +1,3 @@
-
 package com.damanak.app.ui.addedit
 
 import androidx.compose.foundation.BorderStroke
@@ -13,48 +12,50 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-private val Navy = Color(0xFF111827)
-private val Cream = Color(0xFFF8F6F3)
-private val FieldBorder = Color(0xFFE5E7EB)
+import com.damanak.app.R
+import com.damanak.app.ui.theme.*
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditWarrantyScreen(
-    onBackClick: () -> Unit = {},
-    isEditMode: Boolean = false,
-    onSaveClick: () -> Unit = {}
+    uiState: AddEditUiState,
+    onProductNameChange: (String) -> Unit,
+    onStoreNameChange: (String) -> Unit,
+    onPurchaseDateChange: (LocalDate) -> Unit,
+    onWarrantyDurationChange: (WarrantyDuration) -> Unit,
+    onCustomMonthsChange: (String) -> Unit,
+    onReminderEnabledChange: (Boolean) -> Unit,
+    onBackClick: () -> Unit,
+    onSaveClick: () -> Unit
 ) {
-    var productName by remember { mutableStateOf("") }
-    var storeName by remember { mutableStateOf("") }
-    var purchaseDate by remember { mutableStateOf("") }
-    var warrantyDuration by remember { mutableStateOf("سنة") }
-    var customMonths by remember { mutableStateOf("") }
-    var reminderEnabled by remember { mutableStateOf(true) }
     var showDatePicker by remember { mutableStateOf(false) }
 
-    val datePickerState = rememberDatePickerState()
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = uiState.purchaseDate
+            ?.atStartOfDay(ZoneOffset.UTC)
+            ?.toInstant()
+            ?.toEpochMilli()
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Cream)
+            .background(Background)
     ) {
-
-        // Top bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Navy,
+                    Navy900,
                     RoundedCornerShape(
                         bottomStart = 20.dp,
                         bottomEnd = 20.dp
@@ -68,8 +69,8 @@ fun AddEditWarrantyScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = if (isEditMode) "تعديل الضمان" else "ضمان جديد",
-                color = Color.White,
+                text = stringResource(R.string.addedit_title),
+                color = Surface,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -78,7 +79,7 @@ fun AddEditWarrantyScreen(
 
             Text(
                 text = "➜",
-                color = Color.White,
+                color = Surface,
                 fontSize = 24.sp,
                 modifier = Modifier.clickable {
                     onBackClick()
@@ -92,23 +93,18 @@ fun AddEditWarrantyScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
         ) {
-
             Spacer(modifier = Modifier.height(28.dp))
 
-            // Receipt upload
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(120.dp)
                     .background(
-                        Color(0xFFF0EBE5),
+                        HeroBackground,
                         RoundedCornerShape(12.dp)
                     )
                     .border(
-                        BorderStroke(
-                            1.dp,
-                            Color(0xFFE5C78E)
-                        ),
+                        BorderStroke(1.dp, Sand),
                         RoundedCornerShape(12.dp)
                     ),
                 contentAlignment = Alignment.Center
@@ -119,53 +115,50 @@ fun AddEditWarrantyScreen(
                     Text(
                         text = "▣",
                         fontSize = 32.sp,
-                        color = Color(0xFF80634F)
+                        color = Brown
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "صوّر الفاتورة أو ارفعها",
+                        text = stringResource(R.string.addedit_receipt),
                         fontSize = 14.sp,
-                        color = Color(0xFF80634F),
+                        color = Brown,
                         fontWeight = FontWeight.Medium
                     )
 
                     Text(
-                        text = "حتى ٥ ميجا • JPG أو PDF",
+                        text = stringResource(R.string.addedit_receipt_hint),
                         fontSize = 11.sp,
-                        color = Color.Gray
+                        color = Neutral500
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Product name
             WarrantyTextField(
-                label = "اسم المنتج",
-                value = productName,
-                onValueChange = { productName = it },
-                placeholder = "مثال: آيفون 15 برو"
+                label = stringResource(R.string.addedit_product),
+                value = uiState.productName,
+                onValueChange = onProductNameChange,
+                placeholder = stringResource(R.string.addedit_product_hint)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Store
             WarrantyTextField(
-                label = "المتجر",
-                value = storeName,
-                onValueChange = { storeName = it },
-                placeholder = "مثال: إكسترا"
+                label = stringResource(R.string.addedit_store),
+                value = uiState.storeName,
+                onValueChange = onStoreNameChange,
+                placeholder = stringResource(R.string.addedit_store_hint)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Purchase date
             Text(
-                text = "تاريخ الشراء",
+                text = stringResource(R.string.addedit_purchase_date),
                 fontSize = 14.sp,
-                color = Navy,
+                color = Navy900,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End
             )
@@ -179,15 +172,15 @@ fun AddEditWarrantyScreen(
                     .height(56.dp),
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.White
+                    containerColor = Surface
                 ),
-                border = BorderStroke(1.dp, FieldBorder)
+                border = BorderStroke(1.dp, Neutral200)
             ) {
                 Text(
-                    text = purchaseDate.ifEmpty {
-                        "اختر تاريخ الشراء  📅"
-                    },
-                    color = Navy,
+                    text = uiState.purchaseDate?.format(
+                        DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                    ) ?: stringResource(R.string.addedit_choose_date),
+                    color = Navy900,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.End
                 )
@@ -195,11 +188,10 @@ fun AddEditWarrantyScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Warranty duration
             Text(
-                text = "مدة الضمان",
+                text = stringResource(R.string.addedit_duration),
                 fontSize = 14.sp,
-                color = Navy,
+                color = Navy900,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End
             )
@@ -211,17 +203,18 @@ fun AddEditWarrantyScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(
-                    "مخصص",
-                    "٣ سنوات",
-                    "سنتين",
-                    "سنة"
-                ).forEach { duration ->
+                    WarrantyDuration.CUSTOM to R.string.addedit_custom,
+                    WarrantyDuration.THREE_YEARS to R.string.addedit_three_years,
+                    WarrantyDuration.TWO_YEARS to R.string.addedit_two_years,
+                    WarrantyDuration.ONE_YEAR to R.string.addedit_one_year
+                ).forEach { (duration, labelRes) ->
 
-                    val selected = warrantyDuration == duration
+                    val selected =
+                        uiState.warrantyDuration == duration
 
                     OutlinedButton(
                         onClick = {
-                            warrantyDuration = duration
+                            onWarrantyDurationChange(duration)
                         },
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(
@@ -231,17 +224,17 @@ fun AddEditWarrantyScreen(
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor =
-                                if (selected) Navy else Color.White,
+                                if (selected) Navy900 else Surface,
                             contentColor =
-                                if (selected) Color.White else Navy
+                                if (selected) Surface else Navy900
                         ),
                         border = BorderStroke(
                             1.dp,
-                            if (selected) Navy else FieldBorder
+                            if (selected) Navy900 else Neutral200
                         )
                     ) {
                         Text(
-                            text = duration,
+                            text = stringResource(labelRes),
                             fontSize = 12.sp,
                             maxLines = 1
                         )
@@ -249,69 +242,76 @@ fun AddEditWarrantyScreen(
                 }
             }
 
-            if (warrantyDuration == "مخصص") {
+            if (uiState.warrantyDuration == WarrantyDuration.CUSTOM) {
                 Spacer(modifier = Modifier.height(12.dp))
 
                 WarrantyTextField(
-                    label = "مدة الضمان بالأشهر",
-                    value = customMonths,
-                    onValueChange = {
-                        customMonths = it.filter { char ->
-                            char.isDigit()
-                        }
-                    },
-                    placeholder = "مثال: 18"
+                    label = stringResource(R.string.addedit_months),
+                    value = uiState.customMonths,
+                    onValueChange = onCustomMonthsChange,
+                    placeholder = stringResource(R.string.addedit_months_hint)
                 )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Reminder
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "ذكّرني قبل الانتهاء بـ٣٠ يوم",
+                    text = stringResource(R.string.addedit_reminder),
                     fontSize = 14.sp,
-                    color = Navy
+                    color = Navy900
                 )
 
                 Spacer(modifier = Modifier.width(12.dp))
 
                 Switch(
-                    checked = reminderEnabled,
-                    onCheckedChange = {
-                        reminderEnabled = it
-                    },
+                    checked = uiState.reminderEnabled,
+                    onCheckedChange = onReminderEnabledChange,
                     colors = SwitchDefaults.colors(
-                        checkedTrackColor = Navy
+                        checkedTrackColor = Navy900
                     )
+                )
+            }
+
+            uiState.errorRes?.let { errorRes ->
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = stringResource(errorRes),
+                    color = StatusExpired,
+                    fontSize = 13.sp,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.End
                 )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Save button
             Button(
                 onClick = onSaveClick,
+                enabled = !uiState.isSaving,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Navy
+                    containerColor = Navy900
                 )
             ) {
                 Text(
-                    text = if (isEditMode)
-                        "حفظ التعديلات"
-                    else
-                        "حفظ الضمان",
+                    text = stringResource(
+                        if (uiState.isSaving)
+                            R.string.addedit_saving
+                        else
+                            R.string.addedit_save
+                    ),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = Surface
                 )
             }
 
@@ -319,7 +319,6 @@ fun AddEditWarrantyScreen(
         }
     }
 
-    // Date picker
     if (showDatePicker) {
         DatePickerDialog(
             onDismissRequest = {
@@ -329,17 +328,17 @@ fun AddEditWarrantyScreen(
                 TextButton(
                     onClick = {
                         datePickerState.selectedDateMillis?.let {
-                            purchaseDate = SimpleDateFormat(
-                                "dd/MM/yyyy",
-                                Locale.getDefault()
-                            ).apply {
-                                timeZone = java.util.TimeZone.getTimeZone("UTC")
-                            }.format(Date(it))
+                            onPurchaseDateChange(
+                                Instant.ofEpochMilli(it)
+                                    .atZone(ZoneOffset.UTC)
+                                    .toLocalDate()
+                            )
                         }
+
                         showDatePicker = false
                     }
                 ) {
-                    Text("تأكيد")
+                    Text(stringResource(R.string.addedit_confirm))
                 }
             },
             dismissButton = {
@@ -348,13 +347,11 @@ fun AddEditWarrantyScreen(
                         showDatePicker = false
                     }
                 ) {
-                    Text("إلغاء")
+                    Text(stringResource(R.string.addedit_cancel))
                 }
             }
         ) {
-            DatePicker(
-                state = datePickerState
-            )
+            DatePicker(state = datePickerState)
         }
     }
 }
@@ -372,7 +369,7 @@ private fun WarrantyTextField(
         Text(
             text = label,
             fontSize = 14.sp,
-            color = Navy,
+            color = Navy900,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.End
         )
@@ -385,7 +382,7 @@ private fun WarrantyTextField(
             placeholder = {
                 Text(
                     text = placeholder,
-                    color = Color.Gray,
+                    color = Neutral500,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.End
                 )
@@ -394,10 +391,10 @@ private fun WarrantyTextField(
             singleLine = true,
             shape = RoundedCornerShape(10.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                focusedBorderColor = Navy,
-                unfocusedBorderColor = FieldBorder
+                focusedContainerColor = Surface,
+                unfocusedContainerColor = Surface,
+                focusedBorderColor = Navy900,
+                unfocusedBorderColor = Neutral200
             )
         )
     }
