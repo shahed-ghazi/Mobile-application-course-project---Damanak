@@ -16,7 +16,7 @@ import com.damanak.app.ui.auth.SignInRoute
 import com.damanak.app.ui.auth.SignUpRoute
 import com.damanak.app.ui.care.CareScheduleRoute
 import com.damanak.app.ui.detail.WarrantyDetailScreen
-import com.damanak.app.ui.home.HomeScreen
+import com.damanak.app.ui.home.HomeRoute
 import com.damanak.app.ui.maintenance.MaintenanceLogRoute
 import com.damanak.app.ui.onboarding.OnboardingRoute
 import com.damanak.app.ui.profile.EditProfileScreen
@@ -91,7 +91,7 @@ fun AppNavHost(
         }
 
         composable(Routes.HOME) {
-            HomeScreen(
+            HomeRoute(
                 onAddClick = { navController.navigate(Routes.ADD_EDIT) },
                 onWarrantyClick = { warranty ->
                     navController.navigate(Routes.detail(warranty.id))
