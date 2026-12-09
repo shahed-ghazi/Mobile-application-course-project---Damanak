@@ -11,9 +11,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.damanak.app.ui.addedit.AddEditWarrantyScreen
-import com.damanak.app.ui.auth.PasswordResetScreen
-import com.damanak.app.ui.auth.SignInScreen
-import com.damanak.app.ui.auth.SignUpScreen
+import com.damanak.app.ui.auth.PasswordResetRoute
+import com.damanak.app.ui.auth.SignInRoute
+import com.damanak.app.ui.auth.SignUpRoute
 import com.damanak.app.ui.care.CareScheduleRoute
 import com.damanak.app.ui.detail.WarrantyDetailScreen
 import com.damanak.app.ui.home.HomeScreen
@@ -69,7 +69,7 @@ fun AppNavHost(
 
         // Auth: Sign in (start of the auth flow)
         composable(Routes.AUTH) {
-            SignInScreen(
+            SignInRoute(
                 onSignInSuccess = goHome,
                 onNavigateToSignUp = { navController.navigate(Routes.SIGN_UP) },
                 onNavigateToForgotPassword = { navController.navigate(Routes.RESET_PASSWORD) }
@@ -77,14 +77,14 @@ fun AppNavHost(
         }
 
         composable(Routes.SIGN_UP) {
-            SignUpScreen(
+            SignUpRoute(
                 onSignUpSuccess = goHome,
                 onNavigateToSignIn = { navController.popBackStack() }
             )
         }
 
         composable(Routes.RESET_PASSWORD) {
-            PasswordResetScreen(
+            PasswordResetRoute(
                 onResetSent = { navController.popBackStack() },
                 onNavigateBack = { navController.popBackStack() }
             )
