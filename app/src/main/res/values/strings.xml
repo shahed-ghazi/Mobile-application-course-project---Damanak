@@ -146,4 +146,46 @@
     <string name="addedit_save">حفظ الضمان</string>
     <string name="addedit_confirm">تأكيد</string>
     <string name="addedit_cancel">إلغاء</string>
+
+    <!-- Warranty Detail Screen -->
+    <string name="detail_delete_success">تم حذف الضمان بنجاح</string>
+    <string name="detail_returning_home">جاري العودة للرئيسية...</string>
+    <string name="detail_purchased_on">تم الشراء في %1$s</string>
+    <string name="detail_store_and_purchased_on">%1$s · تم الشراء في %2$s</string>
+    <string name="detail_status_active">الضمان ساري</string>
+    <string name="detail_status_expired">الضمان منتهي</string>
+    <string name="detail_remaining_days">باقي %1$d يوم · ينتهي %2$s</string>
+    <string name="detail_expired_on">انتهى في %1$s</string>
+    <string name="detail_receipt_title">الفاتورة</string>
+    <string name="detail_receipt_label">إيصال</string>
+    <string name="detail_no_visits">لا توجد زيارات صيانة حتى الآن</string>
+    <string name="detail_add_visit_button">إضافة زيارة</string>
+    <string name="detail_edit_button">تمديد / تعديل</string>
+    <string name="detail_visit_covered">مشمول بالضمان</string>
+    <string name="detail_visit_not_covered">غير مشمول</string>
+    <string name="detail_cost_currency">%s ريال</string>
+    <string name="detail_receipt_preview_msg">هذه معاينة تجريبية. سيتم عرض صورة الفاتورة الفعلية عند ربط البيانات.</string>
+    <string name="detail_close_button">إغلاق</string>
+    <string name="detail_cancel_button">إلغاء</string>
+    <string name="detail_save_button">حفظ</string>
+    <string name="detail_delete_confirm_button">حذف</string>
+    <string name="detail_add_visit_title">إضافة زيارة صيانة</string>
+    <string name="detail_visit_date_label">تاريخ الزيارة</string>
+    <string name="detail_invalid_visit_date">أدخلي تاريخًا صحيحًا غير مستقبلي (YYYY-MM-DD)</string>
+    <string name="detail_visit_desc_label">وصف الصيانة</string>
+    <string name="detail_visit_desc_required">وصف الصيانة مطلوب</string>
+    <string name="detail_visit_covered_checkbox">مشمولة بالضمان</string>
+    <string name="detail_visit_cost_label">التكلفة بالريال</string>
+    <string name="detail_invalid_cost">أدخلي تكلفة صحيحة، صفر أو أكثر</string>
+    <string name="detail_edit_title">تعديل بيانات الضمان</string>
+    <string name="detail_product_name_label">اسم المنتج</string>
+    <string name="detail_product_name_required">اسم المنتج مطلوب</string>
+    <string name="detail_store_name_label">اسم المتجر</string>
+    <string name="detail_store_name_required">اسم المتجر مطلوب</string>
+    <string name="detail_expiry_date_label">تاريخ انتهاء الضمان</string>
+    <string name="detail_invalid_expiry_date">أدخلي التاريخ بصيغة YYYY-MM-DD</string>
+
+    <!-- Delete Confirmation Dialog -->
+    <string name="detail_delete_dialog_title">حذف الضمان؟</string>
+    <string name="detail_delete_dialog_message">سيتم حذف المنتج والإيصال وسجل الصيانة نهائياً.</string>
 </resources>

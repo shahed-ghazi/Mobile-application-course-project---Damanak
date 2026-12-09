@@ -1,7 +1,7 @@
-
 package com.damanak.app.ui.detail
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -10,16 +10,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.damanak.app.R
 
 private val Navy = Color(0xFF181C27)
 private val Red = Color(0xFFE0524D)
@@ -87,7 +88,7 @@ fun DeleteConfirmationDialog(
                 Spacer(Modifier.height(24.dp))
 
                 Text(
-                    text = "حذف الضمان؟",
+                    text = stringResource(R.string.detail_delete_dialog_title),
                     color = Navy,
                     fontSize = 23.sp,
                     fontWeight = FontWeight.Bold
@@ -96,7 +97,7 @@ fun DeleteConfirmationDialog(
                 Spacer(Modifier.height(12.dp))
 
                 Text(
-                    text = "سيتم حذف المنتج والإيصال وسجل الصيانة نهائياً.",
+                    text = stringResource(R.string.detail_delete_dialog_message),
                     color = Color.Gray,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center
@@ -115,7 +116,7 @@ fun DeleteConfirmationDialog(
                     )
                 ) {
                     Text(
-                        "حذف",
+                        text = stringResource(R.string.detail_delete_confirm_button),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -135,7 +136,7 @@ fun DeleteConfirmationDialog(
                     )
                 ) {
                     Text(
-                        "إلغاء",
+                        text = stringResource(R.string.detail_cancel_button),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )

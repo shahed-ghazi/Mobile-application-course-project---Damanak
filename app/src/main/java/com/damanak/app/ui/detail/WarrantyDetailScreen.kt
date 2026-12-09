@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,11 +29,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.damanak.app.R
 import com.damanak.app.ui.theme.DamanakTheme
-import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 private val Navy = Color(0xFF181C27)
 private val Bg = Color(0xFFF7F5F3)
@@ -52,93 +52,34 @@ internal data class VisitItem(
 )
 
 @Composable
-fun WarrantyDetailScreen(
+internal fun WarrantyDetailScreen(
+    uiState: WarrantyDetailUiState,
     onNavigateHome: () -> Unit = {},
     onOpenMaintenanceLog: () -> Unit = {},
     onOpenCareSchedule: () -> Unit = {},
-    onOpenTransfer: () -> Unit = {}
+    onOpenTransfer: () -> Unit = {},
+    onDelete: () -> Unit = {},
+    onAddVisit: (VisitItem) -> Unit = {},
+    onEdit: (String, String, String) -> Unit = { _, _, _ -> }
 ) {
-    var productName by remember {
-        mutableStateOf("آيفون 15 برو")
-    }
+    var showDelete by remember { mutableStateOf(false) }
+    var showAdd by remember { mutableStateOf(false) }
+    var showEdit by remember { mutableStateOf(false) }
+    var showReceipt by remember { mutableStateOf(false) }
 
-    var storeName by remember {
-        mutableStateOf("آبل ستور")
-    }
-
-    var expiryDate by remember {
-        mutableStateOf("2027-03-15")
-    }
-
-    var showDelete by remember {
-        mutableStateOf(false)
-    }
-
-    var showAdd by remember {
-        mutableStateOf(false)
-    }
-
-    var showEdit by remember {
-        mutableStateOf(false)
-    }
-
-    var showReceipt by remember {
-        mutableStateOf(false)
-    }
-
-    var deleted by remember {
-        mutableStateOf(false)
-    }
-
-    val visits = remember {
-        mutableStateListOf(
-            VisitItem(
-                date = "2026-03-12",
-                description = "الشاشة لا تعمل",
-                covered = true,
-                cost = 0.0
-            ),
-            VisitItem(
-                date = "2026-03-20",
-                description = "كسر في الشاشة",
-                covered = false,
-                cost = 350.0
-            )
-        )
-    }
-
-    val daysRemaining = remember(expiryDate) {
-        try {
-            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
-            val expiry = sdf.parse(expiryDate)
-            val todayDate = sdf.parse(sdf.format(Date()))
-            if (expiry != null && todayDate != null) {
-                val diffMs = expiry.time - todayDate.time
-                TimeUnit.MILLISECONDS.toDays(diffMs)
-            } else {
-                0L
-            }
-        } catch (_: Exception) {
+    val today = remember { LocalDate.now() }
+    val daysRemaining = remember(uiState.expiryDate, today) {
+        if (uiState.expiryDate != null) {
+            ChronoUnit.DAYS.between(today, uiState.expiryDate)
+        } else {
             0L
         }
     }
 
-    val isActive = daysRemaining > 0
+    val isActive = daysRemaining >= 0
+    val monthsRemaining = if (isActive) (daysRemaining / 30).toInt() else 0
 
-    val monthsRemaining = if (isActive) {
-        (daysRemaining / 30).toInt()
-    } else {
-        0
-    }
-
-    LaunchedEffect(deleted) {
-        if (deleted) {
-            delay(2000)
-            onNavigateHome()
-        }
-    }
-
-    if (deleted) {
+    if (uiState.isDeleted) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -157,7 +98,7 @@ fun WarrantyDetailScreen(
                 Spacer(Modifier.height(12.dp))
 
                 Text(
-                    text = "تم حذف الضمان بنجاح",
+                    text = stringResource(R.string.detail_delete_success),
                     fontSize = 21.sp,
                     fontWeight = FontWeight.Bold,
                     color = Navy
@@ -166,7 +107,7 @@ fun WarrantyDetailScreen(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = "جاري العودة للرئيسية...",
+                    text = stringResource(R.string.detail_returning_home),
                     color = Muted,
                     fontSize = 14.sp
                 )
@@ -202,10 +143,8 @@ fun WarrantyDetailScreen(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement =
-                        Arrangement.SpaceBetween,
-                    verticalAlignment =
-                        Alignment.CenterVertically
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(
                         onClick = {
@@ -228,7 +167,7 @@ fun WarrantyDetailScreen(
                 Spacer(Modifier.height(25.dp))
 
                 Text(
-                    text = productName,
+                    text = uiState.productName,
                     color = Color.White,
                     fontSize = 27.sp,
                     fontWeight = FontWeight.Bold,
@@ -238,8 +177,17 @@ fun WarrantyDetailScreen(
 
                 Spacer(Modifier.height(5.dp))
 
+                val purchaseDateStr = uiState.purchaseDate?.toString() ?: ""
+                val subtitleText = if (uiState.storeName.isNotBlank() && purchaseDateStr.isNotBlank()) {
+                    stringResource(R.string.detail_store_and_purchased_on, uiState.storeName, purchaseDateStr)
+                } else if (purchaseDateStr.isNotBlank()) {
+                    stringResource(R.string.detail_purchased_on, purchaseDateStr)
+                } else {
+                    uiState.storeName
+                }
+
                 Text(
-                    text = "$storeName · تم الشراء في 15 مارس 2025",
+                    text = subtitleText,
                     color = Color(0xFFB0B3BD),
                     fontSize = 13.sp,
                     textAlign = TextAlign.End,
@@ -264,8 +212,7 @@ fun WarrantyDetailScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(18.dp),
-                horizontalArrangement =
-                    Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -295,9 +242,9 @@ fun WarrantyDetailScreen(
                 ) {
                     Text(
                         text = if (isActive) {
-                            "الضمان ساري"
+                            stringResource(R.string.detail_status_active)
                         } else {
-                            "الضمان منتهي"
+                            stringResource(R.string.detail_status_expired)
                         },
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
@@ -306,11 +253,12 @@ fun WarrantyDetailScreen(
 
                     Spacer(Modifier.height(5.dp))
 
+                    val expiryDateStr = uiState.expiryDate?.toString() ?: ""
                     Text(
                         text = if (isActive) {
-                            "باقي $daysRemaining يوم · ينتهي $expiryDate"
+                            stringResource(R.string.detail_remaining_days, daysRemaining, expiryDateStr)
                         } else {
-                            "انتهى في $expiryDate"
+                            stringResource(R.string.detail_expired_on, expiryDateStr)
                         },
                         fontSize = 12.sp,
                         color = Muted,
@@ -327,7 +275,7 @@ fun WarrantyDetailScreen(
                 .offset(y = (-10).dp)
                 .padding(horizontal = 22.dp)
         ) {
-            SectionTitle("الفاتورة")
+            SectionTitle(stringResource(R.string.detail_receipt_title))
 
             Spacer(Modifier.height(10.dp))
 
@@ -351,7 +299,7 @@ fun WarrantyDetailScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "إيصال",
+                        text = stringResource(R.string.detail_receipt_label),
                         color = Muted,
                         fontSize = 15.sp
                     )
@@ -360,13 +308,13 @@ fun WarrantyDetailScreen(
 
             Spacer(Modifier.height(28.dp))
 
-            SectionTitle("سجل الصيانة")
+            SectionTitle(stringResource(R.string.maintenance_log_title))
 
             Spacer(Modifier.height(10.dp))
 
-            if (visits.isEmpty()) {
+            if (uiState.visits.isEmpty()) {
                 Text(
-                    text = "لا توجد زيارات صيانة حتى الآن",
+                    text = stringResource(R.string.detail_no_visits),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 20.dp),
@@ -374,23 +322,21 @@ fun WarrantyDetailScreen(
                     color = Muted
                 )
             } else {
-                visits
-                    .sortedByDescending { it.date }
-                    .forEach { visit ->
-                        VisitCard(visit)
-                        Spacer(Modifier.height(10.dp))
-                    }
+                uiState.visits.forEach { visit ->
+                    VisitCard(visit)
+                    Spacer(Modifier.height(10.dp))
+                }
             }
 
             Spacer(Modifier.height(10.dp))
 
-            OutlineAction("إضافة زيارة") {
+            OutlineAction(stringResource(R.string.detail_add_visit_button)) {
                 showAdd = true
             }
 
             Spacer(Modifier.height(12.dp))
 
-            OutlineAction("تمديد / تعديل") {
+            OutlineAction(stringResource(R.string.detail_edit_button)) {
                 showEdit = true
             }
 
@@ -424,7 +370,7 @@ fun WarrantyDetailScreen(
             },
             onConfirmDelete = {
                 showDelete = false
-                deleted = true
+                onDelete()
             }
         )
     }
@@ -436,7 +382,7 @@ fun WarrantyDetailScreen(
                 showAdd = false
             },
             onSave = { visit ->
-                visits.add(visit)
+                onAddVisit(visit)
                 showAdd = false
             }
         )
@@ -445,16 +391,14 @@ fun WarrantyDetailScreen(
     // Edit warranty
     if (showEdit) {
         EditWarrantyDialog(
-            currentName = productName,
-            currentStore = storeName,
-            currentExpiry = expiryDate,
+            currentName = uiState.productName,
+            currentStore = uiState.storeName,
+            currentExpiry = uiState.expiryDate?.toString() ?: "",
             onDismiss = {
                 showEdit = false
             },
             onSave = { name, store, expiry ->
-                productName = name
-                storeName = store
-                expiryDate = expiry
+                onEdit(name, store, expiry)
                 showEdit = false
             }
         )
@@ -469,13 +413,13 @@ fun WarrantyDetailScreen(
             containerColor = Color.White,
             title = {
                 Text(
-                    text = "الفاتورة",
+                    text = stringResource(R.string.detail_receipt_title),
                     color = Navy
                 )
             },
             text = {
                 Text(
-                    text = "هذه معاينة تجريبية. سيتم عرض صورة الفاتورة الفعلية عند ربط البيانات.",
+                    text = stringResource(R.string.detail_receipt_preview_msg),
                     color = Navy
                 )
             },
@@ -488,7 +432,7 @@ fun WarrantyDetailScreen(
                         contentColor = Navy
                     )
                 ) {
-                    Text("إغلاق")
+                    Text(stringResource(R.string.detail_close_button))
                 }
             }
         )
@@ -568,8 +512,7 @@ internal fun VisitCard(visit: VisitItem) {
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement =
-                    Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -589,9 +532,9 @@ internal fun VisitCard(visit: VisitItem) {
                 ) {
                     Text(
                         text = if (visit.covered) {
-                            "مشمول بالضمان"
+                            stringResource(R.string.detail_visit_covered)
                         } else {
-                            "غير مشمول"
+                            stringResource(R.string.detail_visit_not_covered)
                         },
                         color = if (visit.covered) Green else Red,
                         fontSize = 12.sp,
@@ -628,7 +571,7 @@ internal fun VisitCard(visit: VisitItem) {
                     }
 
                 Text(
-                    text = "$formattedCost ريال",
+                    text = stringResource(R.string.detail_cost_currency, formattedCost),
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.End,
                     fontSize = 12.sp,
@@ -768,19 +711,16 @@ private fun DamanakDialogFrame(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement =
-                        Arrangement.Start,
-                    verticalAlignment =
-                        Alignment.CenterVertically
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(
                         onClick = onDismiss,
-                        colors =
-                            ButtonDefaults.textButtonColors(
-                                contentColor = Navy
-                            )
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = Navy
+                        )
                     ) {
-                        Text("إلغاء")
+                        Text(stringResource(R.string.detail_cancel_button))
                     }
 
                     Spacer(Modifier.width(10.dp))
@@ -793,7 +733,7 @@ private fun DamanakDialogFrame(
                         )
                     ) {
                         Text(
-                            text = "حفظ",
+                            text = stringResource(R.string.detail_save_button),
                             color = Color.White
                         )
                     }
@@ -856,7 +796,7 @@ internal fun AddVisitDialog(
                 costNumber >= 0.0
 
     DamanakDialogFrame(
-        title = "إضافة زيارة صيانة",
+        title = stringResource(R.string.detail_add_visit_title),
         onDismiss = onDismiss,
         onSave = {
             attempted = true
@@ -882,14 +822,13 @@ internal fun AddVisitDialog(
             onValueChange = {
                 date = it
             },
-            label = "تاريخ الزيارة",
+            label = stringResource(R.string.detail_visit_date_label),
             isError = attempted && !validDate,
-            supportingText =
-                if (attempted && !validDate) {
-                    "أدخلي تاريخًا صحيحًا غير مستقبلي (YYYY-MM-DD)"
-                } else {
-                    "YYYY-MM-DD"
-                }
+            supportingText = if (attempted && !validDate) {
+                stringResource(R.string.detail_invalid_visit_date)
+            } else {
+                "YYYY-MM-DD"
+            }
         )
 
         Spacer(Modifier.height(8.dp))
@@ -899,20 +838,15 @@ internal fun AddVisitDialog(
             onValueChange = {
                 description = it
             },
-            label = "وصف الصيانة",
+            label = stringResource(R.string.detail_visit_desc_label),
             singleLine = false,
             minLines = 2,
-            isError =
-                attempted && description.isBlank(),
-            supportingText =
-                if (
-                    attempted &&
-                    description.isBlank()
-                ) {
-                    "وصف الصيانة مطلوب"
-                } else {
-                    null
-                }
+            isError = attempted && description.isBlank(),
+            supportingText = if (attempted && description.isBlank()) {
+                stringResource(R.string.detail_visit_desc_required)
+            } else {
+                null
+            }
         )
 
         Spacer(Modifier.height(10.dp))
@@ -923,7 +857,7 @@ internal fun AddVisitDialog(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "مشمولة بالضمان",
+                text = stringResource(R.string.detail_visit_covered_checkbox),
                 color = Navy
             )
 
@@ -945,15 +879,14 @@ internal fun AddVisitDialog(
             onValueChange = {
                 cost = it
             },
-            label = "التكلفة بالريال",
+            label = stringResource(R.string.detail_visit_cost_label),
             keyboardType = KeyboardType.Decimal,
             isError = attempted && !validCost,
-            supportingText =
-                if (attempted && !validCost) {
-                    "أدخلي تكلفة صحيحة، صفر أو أكثر"
-                } else {
-                    null
-                }
+            supportingText = if (attempted && !validCost) {
+                stringResource(R.string.detail_invalid_cost)
+            } else {
+                null
+            }
         )
     }
 }
@@ -997,7 +930,7 @@ private fun EditWarrantyDialog(
     }
 
     DamanakDialogFrame(
-        title = "تعديل بيانات الضمان",
+        title = stringResource(R.string.detail_edit_title),
         onDismiss = onDismiss,
         onSave = {
             attempted = true
@@ -1020,14 +953,13 @@ private fun EditWarrantyDialog(
             onValueChange = {
                 name = it
             },
-            label = "اسم المنتج",
+            label = stringResource(R.string.detail_product_name_label),
             isError = attempted && name.isBlank(),
-            supportingText =
-                if (attempted && name.isBlank()) {
-                    "اسم المنتج مطلوب"
-                } else {
-                    null
-                }
+            supportingText = if (attempted && name.isBlank()) {
+                stringResource(R.string.detail_product_name_required)
+            } else {
+                null
+            }
         )
 
         Spacer(Modifier.height(9.dp))
@@ -1037,14 +969,13 @@ private fun EditWarrantyDialog(
             onValueChange = {
                 store = it
             },
-            label = "اسم المتجر",
+            label = stringResource(R.string.detail_store_name_label),
             isError = attempted && store.isBlank(),
-            supportingText =
-                if (attempted && store.isBlank()) {
-                    "اسم المتجر مطلوب"
-                } else {
-                    null
-                }
+            supportingText = if (attempted && store.isBlank()) {
+                stringResource(R.string.detail_store_name_required)
+            } else {
+                null
+            }
         )
 
         Spacer(Modifier.height(9.dp))
@@ -1054,14 +985,13 @@ private fun EditWarrantyDialog(
             onValueChange = {
                 expiry = it
             },
-            label = "تاريخ انتهاء الضمان",
+            label = stringResource(R.string.detail_expiry_date_label),
             isError = attempted && !validExpiry,
-            supportingText =
-                if (attempted && !validExpiry) {
-                    "أدخلي التاريخ بصيغة YYYY-MM-DD"
-                } else {
-                    "YYYY-MM-DD"
-                }
+            supportingText = if (attempted && !validExpiry) {
+                stringResource(R.string.detail_invalid_expiry_date)
+            } else {
+                "YYYY-MM-DD"
+            }
         )
     }
 }
@@ -1070,6 +1000,22 @@ private fun EditWarrantyDialog(
 @Composable
 fun WarrantyDetailScreenPreview() {
     DamanakTheme {
-        WarrantyDetailScreen()
+        WarrantyDetailScreen(
+            uiState = WarrantyDetailUiState(
+                productName = "آيفون 15 برو",
+                storeName = "آبل ستور",
+                purchaseDate = LocalDate.of(2025, 3, 15),
+                expiryDate = LocalDate.of(2027, 3, 15),
+                visits = listOf(
+                    VisitItem(
+                        date = "2026-03-12",
+                        description = "الشاشة لا تعمل",
+                        covered = true,
+                        cost = 0.0
+                    )
+                ),
+                isDeleted = false
+            )
+        )
     }
 }

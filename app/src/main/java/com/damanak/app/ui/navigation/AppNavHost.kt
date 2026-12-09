@@ -15,7 +15,7 @@ import com.damanak.app.ui.auth.PasswordResetRoute
 import com.damanak.app.ui.auth.SignInRoute
 import com.damanak.app.ui.auth.SignUpRoute
 import com.damanak.app.ui.care.CareScheduleRoute
-import com.damanak.app.ui.detail.WarrantyDetailScreen
+import com.damanak.app.ui.detail.WarrantyDetailRoute
 import com.damanak.app.ui.home.HomeRoute
 import com.damanak.app.ui.maintenance.MaintenanceLogRoute
 import com.damanak.app.ui.onboarding.OnboardingRoute
@@ -115,7 +115,8 @@ fun AppNavHost(
 
         composable(Routes.DETAIL) { backStackEntry ->
             val productId = backStackEntry.arguments?.getString("productId") ?: ""
-            WarrantyDetailScreen(
+            WarrantyDetailRoute(
+                productId = productId,
                 onNavigateHome = { navController.popBackStack(Routes.HOME, inclusive = false) },
                 onOpenMaintenanceLog = { navController.navigate(Routes.maintenanceLog(productId)) },
                 onOpenCareSchedule = { navController.navigate(Routes.careSchedule(productId)) },
