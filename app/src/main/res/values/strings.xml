@@ -43,6 +43,8 @@
     <!-- Care Schedule Screen -->
     <string name="care_title">جدولة الصيانة الوقائية</string>
     <string name="care_subtitle">عناية منتظمة لجهاز يدوم أطول</string>
+    <string name="care_task_label">نوع المهمة / الصيانة</string>
+    <string name="care_task_placeholder">فحص البطارية وتنظيف الجهاز</string>
     <string name="care_reminder_heading">فترة تذكير الصيانة</string>
     <string name="care_reminder_desc">اختر موعدًا دوريًا لنذكّرك بفحص جهازك والعناية به قبل ظهور الأعطال.</string>
     <string name="care_interval_3_months">كل ٣ أشهر</string>
