@@ -188,4 +188,32 @@
     <!-- Delete Confirmation Dialog -->
     <string name="detail_delete_dialog_title">حذف الضمان؟</string>
     <string name="detail_delete_dialog_message">سيتم حذف المنتج والإيصال وسجل الصيانة نهائياً.</string>
+
+    <!-- Profile screen -->
+    <string name="profile_total">الكل</string>
+    <string name="profile_active">ساري</string>
+    <string name="profile_expired">منتهي</string>
+    <string name="profile_last_sync">آخر مزامنة: اليوم</string>
+    <string name="profile_section_settings">الإعدادات</string>
+    <string name="profile_language">اللغة</string>
+    <string name="profile_language_arabic">العربية</string>
+    <string name="profile_notifications">التنبيهات</string>
+    <string name="profile_enabled">مفعلة</string>
+    <string name="profile_section_account">الحساب</string>
+    <string name="profile_edit_title">تعديل الملف الشخصي</string>
+    <string name="profile_change_password">تغيير كلمة المرور</string>
+    <string name="profile_sign_out">تسجيل الخروج</string>
+    <string name="profile_default_initial">م</string>
+    <string name="profile_user_error">تعذر تحميل بيانات المستخدم</string>
+
+    <!-- Edit profile screen -->
+    <string name="edit_profile_subtitle">معلومات حسابك كما تحب أن تظهر</string>
+    <string name="edit_profile_change_photo">تغيير الصورة الشخصية</string>
+    <string name="edit_profile_email_notice">نستخدم بريدك الإلكتروني لإرسال تنبيهات الضمان واستعادة حسابك بأمان.</string>
+    <string name="edit_profile_save_changes">حفظ التغييرات</string>
+
+    <!-- Notification Messages -->
+    <string name="notification_msg_expired">انتهى الضمان</string>
+    <string name="notification_msg_expiring">ينتهي الضمان خلال %d يومًا</string>
+    <string name="notification_msg_maintenance">تذكير صيانة وقائية</string>
 </resources>

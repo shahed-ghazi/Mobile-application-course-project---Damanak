@@ -1,10 +1,20 @@
 package com.damanak.app.ui.notifications
 
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.damanak.app.data.local.DamanakDatabase
+import com.damanak.app.data.local.entity.ReminderType
+import com.damanak.app.data.repository.ReminderRepository
+import com.damanak.app.data.repository.WarrantyRepository
+import com.damanak.app.data.session.SessionManager
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -29,20 +39,68 @@ data class NotificationsUiState(
     val unreadCount: Int = 0
 )
 
-class NotificationsViewModel : ViewModel() {
-    // TODO: replace sample data with ReminderRepository when the Reminder Room table is merged
-    private val allNotifications = MutableStateFlow(createSampleNotifications())
+class NotificationsViewModel(
+    private val warrantyRepository: WarrantyRepository,
+    private val reminderRepository: ReminderRepository,
+    private val sessionManager: SessionManager
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(buildUiState(allNotifications.value))
-    val uiState: StateFlow<NotificationsUiState> = _uiState.asStateFlow()
+    private val userId = sessionManager.getUserId() ?: ""
+
+    val uiState: StateFlow<NotificationsUiState> = combine(
+        reminderRepository.getAll(),
+        warrantyRepository.getAll(userId)
+    ) { reminders, warranties ->
+        val now = System.currentTimeMillis()
+        val todayZone = LocalDate.now()
+        val warrantyMap = warranties.associateBy { it.warrantyId }
+
+        val notificationItems = reminders
+            .filter { it.triggerDate <= now }
+            .map { reminder ->
+                val warranty = reminder.warrantyId?.let { warrantyMap[it] }
+                val productName = warranty?.productName ?: "منتج"
+                val expiryDate = warranty?.expiryDate ?: 0L
+
+                val (kind, message) = when (reminder.type) {
+                    ReminderType.EXPIRY -> {
+                        if (expiryDate > 0 && expiryDate < now) {
+                            NotificationKind.EXPIRED to "انتهى الضمان"
+                        } else {
+                            val expiryLocalDate = Instant.ofEpochMilli(expiryDate)
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDate()
+                            val daysLeft = ChronoUnit.DAYS.between(todayZone, expiryLocalDate).coerceAtLeast(0)
+                            NotificationKind.EXPIRING to "ينتهي الضمان خلال $daysLeft يومًا"
+                        }
+                    }
+                    ReminderType.MAINTENANCE -> {
+                        NotificationKind.INFO to "تذكير صيانة وقائية"
+                    }
+                }
+
+                NotificationItem(
+                    id = reminder.reminderId,
+                    warrantyId = reminder.warrantyId ?: 0L,
+                    productName = productName,
+                    message = message,
+                    kind = kind,
+                    isRead = reminder.isRead,
+                    dateMillis = reminder.triggerDate
+                )
+            }
+
+        buildUiState(notificationItems)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = NotificationsUiState()
+    )
 
     fun onNotificationClick(id: Long) {
-        allNotifications.update { items ->
-            items.map { item ->
-                if (item.id == id) item.copy(isRead = true) else item
-            }
+        viewModelScope.launch {
+            reminderRepository.markRead(id)
         }
-        _uiState.value = buildUiState(allNotifications.value)
     }
 
     private fun buildUiState(items: List<NotificationItem>): NotificationsUiState {
@@ -74,49 +132,17 @@ class NotificationsViewModel : ViewModel() {
         )
     }
 
-    private companion object {
-        fun createSampleNotifications(): List<NotificationItem> {
-            val now = System.currentTimeMillis()
-            val oneDayMillis = 24 * 60 * 60 * 1000L
-
-            return listOf(
-                NotificationItem(
-                    id = 1L,
-                    warrantyId = 1L,
-                    productName = "غسالة LG",
-                    message = "ينتهي الضمان خلال 18 يومًا",
-                    kind = NotificationKind.EXPIRING,
-                    isRead = false,
-                    dateMillis = now
-                ),
-                NotificationItem(
-                    id = 2L,
-                    warrantyId = 2L,
-                    productName = "شاشة سامسونج",
-                    message = "انتهى الضمان يوم أمس",
-                    kind = NotificationKind.EXPIRED,
-                    isRead = false,
-                    dateMillis = now - oneDayMillis
-                ),
-                NotificationItem(
-                    id = 3L,
-                    warrantyId = 3L,
-                    productName = "لابتوب ديل XPS",
-                    message = "تم حفظ الضمان بنجاح",
-                    kind = NotificationKind.SAVED,
-                    isRead = true,
-                    dateMillis = now - (3 * oneDayMillis)
-                ),
-                NotificationItem(
-                    id = 4L,
-                    warrantyId = 4L,
-                    productName = "آيفون 15 برو",
-                    message = "متبقي 11 شهرًا على انتهاء الضمان",
-                    kind = NotificationKind.INFO,
-                    isRead = true,
-                    dateMillis = now - (10 * oneDayMillis)
+    companion object {
+        fun factory(): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]!!
+                val db = DamanakDatabase.getDatabase(app)
+                NotificationsViewModel(
+                    WarrantyRepository(db.warrantyDao()),
+                    ReminderRepository(db.reminderDao()),
+                    SessionManager(app)
                 )
-            )
+            }
         }
     }
 }

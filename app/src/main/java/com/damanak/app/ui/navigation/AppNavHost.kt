@@ -1,10 +1,6 @@
 package com.damanak.app.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -19,8 +15,8 @@ import com.damanak.app.ui.detail.WarrantyDetailRoute
 import com.damanak.app.ui.home.HomeRoute
 import com.damanak.app.ui.maintenance.MaintenanceLogRoute
 import com.damanak.app.ui.onboarding.OnboardingRoute
-import com.damanak.app.ui.profile.EditProfileScreen
-import com.damanak.app.ui.profile.ProfileScreen
+import com.damanak.app.ui.profile.EditProfileRoute
+import com.damanak.app.ui.profile.ProfileRoute
 import com.damanak.app.ui.splash.SplashRoute
 import com.damanak.app.ui.transfer.TransferRoute
 import com.damanak.app.ui.search.SearchRoute
@@ -31,10 +27,6 @@ fun AppNavHost(
     navController: NavHostController = rememberNavController(),
     modifier: Modifier = Modifier,
 ) {
-    // Temporary user info until the data layer (Firebase) is connected
-    var userName by rememberSaveable { mutableStateOf("اسم المستخدم") }
-    var userEmail by rememberSaveable { mutableStateOf("user@example.com") }
-
     // After sign in / sign up: go to Home and remove the auth screens from the back stack
     val goHome: () -> Unit = {
         navController.navigate(Routes.HOME) {
@@ -125,24 +117,17 @@ fun AppNavHost(
         }
 
         composable(Routes.PROFILE) {
-            ProfileScreen(
-                name = userName,
-                email = userEmail,
+            ProfileRoute(
                 onEdit = { navController.navigate(Routes.EDIT_PROFILE) },
-                onReset = { navController.navigate(Routes.RESET_PASSWORD) }
+                onReset = { navController.navigate(Routes.RESET_PASSWORD) },
+                onSignedOut = { navController.navigate(Routes.AUTH) { popUpTo(0) { inclusive = true } } }
             )
         }
 
         composable(Routes.EDIT_PROFILE) {
-            EditProfileScreen(
-                name = userName,
-                email = userEmail,
+            EditProfileRoute(
                 onBack = { navController.popBackStack() },
-                onSave = { newName, newEmail ->
-                    userName = newName
-                    userEmail = newEmail
-                    navController.popBackStack()
-                }
+                onSaved = { navController.popBackStack() }
             )
         }
 

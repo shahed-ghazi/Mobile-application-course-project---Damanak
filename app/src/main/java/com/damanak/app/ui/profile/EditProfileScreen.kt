@@ -1,48 +1,56 @@
 package com.damanak.app.ui.profile
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.damanak.app.R
+import com.damanak.app.ui.theme.Background
+import com.damanak.app.ui.theme.Brown
+import com.damanak.app.ui.theme.HeroBackground
+import com.damanak.app.ui.theme.Navy900
+import com.damanak.app.ui.theme.Neutral300
+import com.damanak.app.ui.theme.StatusExpired
+import com.damanak.app.ui.theme.Surface
 
-private val Navy = Color(0xFF111827)
-private val Brown = Color(0xFF7C5E4A)
-private val Bg = Color(0xFFF8F6F4)
-private val Beige = Color(0xFFECE7E1)
 @Composable
 fun EditProfileScreen(
-    name: String = "اسم المستخدم",
-    email: String = "user@example.com",
+    uiState: EditProfileUiState,
+    onNameChange: (String) -> Unit = {},
+    onEmailChange: (String) -> Unit = {},
     onBack: () -> Unit = {},
-    onSave: (String, String) -> Unit = { _, _ -> }
+    onSave: () -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
-    var editedName by rememberSaveable(name) {
-        mutableStateOf(name)
-    }
-
-    var editedEmail by rememberSaveable(email) {
-        mutableStateOf(email)
-    }
-
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
-            .background(Bg)
+            .background(Background)
     ) {
         // Header
         Box(
@@ -50,7 +58,7 @@ fun EditProfileScreen(
                 .fillMaxWidth()
                 .height(95.dp)
                 .background(
-                    Navy,
+                    Navy900,
                     RoundedCornerShape(
                         bottomStart = 24.dp,
                         bottomEnd = 24.dp
@@ -62,7 +70,7 @@ fun EditProfileScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    "تعديل الملف الشخصي",
+                    text = stringResource(R.string.profile_edit_title),
                     fontSize = 21.sp,
                     color = Color.White,
                     fontWeight = FontWeight.Bold
@@ -71,7 +79,7 @@ fun EditProfileScreen(
                 Spacer(Modifier.height(5.dp))
 
                 Text(
-                    "معلومات حسابك كما تحب أن تظهر",
+                    text = stringResource(R.string.edit_profile_subtitle),
                     fontSize = 11.sp,
                     color = Color.LightGray
                 )
@@ -106,7 +114,8 @@ fun EditProfileScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    editedName.firstOrNull()?.toString() ?: "م",
+                    text = uiState.name.firstOrNull()?.toString()
+                        ?: stringResource(R.string.profile_default_initial),
                     color = Color.White,
                     fontSize = 35.sp,
                     fontWeight = FontWeight.Bold
@@ -116,20 +125,20 @@ fun EditProfileScreen(
             Spacer(Modifier.height(9.dp))
 
             Text(
-                "تغيير الصورة الشخصية",
+                text = stringResource(R.string.edit_profile_change_photo),
                 fontSize = 12.sp,
                 color = Brown
             )
 
             Spacer(Modifier.height(28.dp))
 
-            InputLabel("الاسم الكامل")
+            InputLabel(stringResource(R.string.auth_label_fullname))
 
             Spacer(Modifier.height(8.dp))
 
             OutlinedTextField(
-                value = editedName,
-                onValueChange = { editedName = it },
+                value = uiState.name,
+                onValueChange = onNameChange,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 textStyle = TextStyle(
@@ -142,13 +151,13 @@ fun EditProfileScreen(
 
             Spacer(Modifier.height(22.dp))
 
-            InputLabel("البريد الإلكتروني")
+            InputLabel(stringResource(R.string.auth_label_email))
 
             Spacer(Modifier.height(8.dp))
 
             OutlinedTextField(
-                value = editedEmail,
-                onValueChange = { editedEmail = it },
+                value = uiState.email,
+                onValueChange = onEmailChange,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 textStyle = TextStyle(
@@ -159,19 +168,30 @@ fun EditProfileScreen(
                 colors = fieldColors()
             )
 
+            if (uiState.error != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = uiState.error,
+                    color = StatusExpired,
+                    fontSize = 12.sp,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Right
+                )
+            }
+
             Spacer(Modifier.height(24.dp))
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Beige,
+                        HeroBackground,
                         RoundedCornerShape(13.dp)
                     )
                     .padding(16.dp)
             ) {
                 Text(
-                    text = "نستخدم بريدك الإلكتروني لإرسال تنبيهات الضمان واستعادة حسابك بأمان.",
+                    text = stringResource(R.string.edit_profile_email_notice),
                     color = Brown,
                     fontSize = 12.sp,
                     textAlign = TextAlign.Right,
@@ -181,9 +201,7 @@ fun EditProfileScreen(
         }
 
         Button(
-            onClick = {
-                onSave(editedName, editedEmail)
-            },
+            onClick = onSave,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
@@ -194,11 +212,11 @@ fun EditProfileScreen(
                 .height(50.dp),
             shape = RoundedCornerShape(30.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Navy
+                containerColor = Navy900
             )
         ) {
             Text(
-                "حفظ التغييرات",
+                text = stringResource(R.string.edit_profile_save_changes),
                 color = Color.White,
                 fontSize = 14.sp
             )
@@ -213,15 +231,15 @@ private fun InputLabel(text: String) {
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Right,
         fontSize = 12.sp,
-        color = Navy
+        color = Navy900
     )
 }
 
 @Composable
 private fun fieldColors() =
     OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = Color.White,
-        unfocusedContainerColor = Color.White,
+        focusedContainerColor = Surface,
+        unfocusedContainerColor = Surface,
         focusedBorderColor = Brown,
-        unfocusedBorderColor = Color(0xFFD5DAE2)
+        unfocusedBorderColor = Neutral300
     )
