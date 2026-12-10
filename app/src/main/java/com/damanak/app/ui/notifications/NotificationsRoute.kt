@@ -2,6 +2,7 @@ package com.damanak.app.ui.notifications
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -9,7 +10,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun NotificationsRoute(
     onOpenWarranty: (Long) -> Unit,
     onTabClick: (Int) -> Unit,
-    viewModel: NotificationsViewModel = viewModel()
+    modifier: Modifier = Modifier,
+    viewModel: NotificationsViewModel = viewModel(factory = NotificationsViewModel.factory())
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -17,8 +19,11 @@ fun NotificationsRoute(
         uiState = uiState,
         onNotificationClick = { item ->
             viewModel.onNotificationClick(item.id)
-            onOpenWarranty(item.warrantyId)
+            if (item.warrantyId > 0) {
+                onOpenWarranty(item.warrantyId)
+            }
         },
-        onTabClick = onTabClick
+        onTabClick = onTabClick,
+        modifier = modifier
     )
 }
