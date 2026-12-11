@@ -24,7 +24,7 @@ Damanak keeps every warranty on the phone: product, store, purchase date and war
 | Feature | Screen(s) |
 | --- | --- |
 | Local accounts: sign up, sign in, password reset | Sign in, Sign up, Password reset |
-| Add a warranty: product, store, purchase date, warranty length in months, reminder toggle | Add warranty |
+| Add a warranty: product, store, purchase date, warranty length (1, 2 or 3 years, or custom), reminder toggle | Add warranty |
 | Automatic status for every warranty: Active, Expiring soon (30 days or fewer), Expired | Home |
 | Home list sorted by urgency, with summary counts and an empty state | Home |
 | Search by name or store, filter by status, change the sort | Search |
@@ -50,9 +50,9 @@ Damanak keeps every warranty on the phone: product, store, purchase date and war
 
 ## Screenshots
 
-| Splash | Home | Add warranty | Warranty details |
+| Onboarding | Home | Add warranty | Warranty details |
 | --- | --- | --- | --- |
-| ![Splash](docs/screenshots/splash.png) | ![Home](docs/screenshots/home.png) | ![Add warranty](docs/screenshots/add-warranty.png) | ![Warranty details](docs/screenshots/details.png) |
+| ![Onboarding](docs/screenshots/onboarding.png) | ![Home](docs/screenshots/home.png) | ![Add warranty](docs/screenshots/add-warranty.png) | ![Warranty details](docs/screenshots/details.png) |
 
 | Search | Care schedule | Ownership transfer | Profile |
 | --- | --- | --- | --- |
@@ -121,9 +121,9 @@ app/src/main/java/com/damanak/app/
 ## Getting started
 
 1. Clone the repository:
-   ```bash
+```bash
    git clone https://github.com/shahed-ghazi/Mobile-application-course-project---Damanak.git
-   ```
+```
 2. Open the folder in a recent stable version of Android Studio (the project uses Android Gradle Plugin 9.4 and Kotlin 2.2).
 3. Wait for Gradle sync to finish.
 4. Run the `app` configuration on an emulator or a device with Android 7.0 (API 24) or newer.
@@ -174,7 +174,7 @@ Every output was reviewed, built and tested on the emulator before merging, and 
 | M1 | Project proposal |
 | M2 | [Architecture](docs/architecture.md) · [Architecture diagram](docs/architecture.png) · [Navigation map](docs/navigation-map.png) · [Style guide](docs/style-guide.md) · [Wireframes](docs/wireframes/) · [Figma prototype](docs/figma.md) |
 | M3-A | [Database design](docs/database/) |
-| Final | [Contribution summary](docs/CONTRIBUTIONS.md) · [Presentation](docs/presentation/) · Demo video: [link](PASTE-VIDEO-LINK-HERE) |
+| Final | [Contribution summary](docs/CONTRIBUTIONS.md) · [Presentation](docs/presentation/) · Demo video: [link](docs/presentation/Damanak%20Final%20Demo.mp4) |
 | All | [AI Use Log](AI_USE_LOG.md) |
 
 ---
