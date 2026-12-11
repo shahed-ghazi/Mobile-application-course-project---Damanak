@@ -12,7 +12,7 @@ Counts come from the commit history of `main` on 11 December 2026. **Commits** a
 | Sarah Al-Jabran | Profile, notifications and reminders | 18 | #25, #27, #30, #44, #49, #53, #59, #68 |
 ## Shahed Al-Harbi — Team lead, foundation and data setup
 
-- Created and managed the repository and Project board; reviewed and merged the team's pull requests
+- Created and managed the repository and issues; reviewed and merged the team's pull requests
 - Project foundation: Material 3 theme, colours, Tajawal type and spacing tokens; `Routes` and `AppNavHost`; shared header, bottom bar and loading state
 - Screens: Splash, Onboarding, Care schedule, Ownership transfer
 - Data: Room and KSP setup, `SessionManager`, MaintenanceTask and OwnershipTransfer tables (entity, DAO, repository), connecting Care schedule and Ownership transfer to Room
