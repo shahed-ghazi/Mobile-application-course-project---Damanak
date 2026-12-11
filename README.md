@@ -34,7 +34,7 @@ Damanak keeps every warranty on the phone: product, store, purchase date and war
 | Ownership transfer: generates a transfer code and link for the new owner | Ownership transfer |
 | In-app notifications list from saved reminders | Notifications |
 | Profile, edit profile and log out | Profile, Edit profile |
-| Arabic right-to-left interface with the Tajawal font | All |
+| Arabic right-to-left interface with the Cairo font | All |
 
 ### Not in this build
 
@@ -65,7 +65,7 @@ Damanak keeps every warranty on the phone: product, store, purchase date and war
 | Area | What we used |
 | --- | --- |
 | Language | Kotlin |
-| UI | Jetpack Compose, Material 3, Tajawal font, Arabic RTL |
+| UI | Jetpack Compose, Material 3, Cairo font, Arabic RTL |
 | Architecture | MVVM with unidirectional data flow |
 | State | ViewModel + StateFlow (one UiState per screen) |
 | Navigation | Navigation Compose: one `AppNavHost`, 15 routes in `Routes.kt` |
@@ -121,9 +121,9 @@ app/src/main/java/com/damanak/app/
 ## Getting started
 
 1. Clone the repository:
-```bash
+   ```bash
    git clone https://github.com/shahed-ghazi/Mobile-application-course-project---Damanak.git
-```
+   ```
 2. Open the folder in a recent stable version of Android Studio (the project uses Android Gradle Plugin 9.4 and Kotlin 2.2).
 3. Wait for Gradle sync to finish.
 4. Run the `app` configuration on an emulator or a device with Android 7.0 (API 24) or newer.
@@ -144,11 +144,11 @@ app/src/main/java/com/damanak/app/
 
 | Member | Role and main work |
 | --- | --- |
-| Shahed Al-Harbi | Team lead · repository and project board · project foundation (theme, navigation, shared components) · Splash, Onboarding, session · Care schedule and Ownership transfer · MaintenanceTask and OwnershipTransfer tables |
+| Shahed Al-Harbi | Team lead · repository and issues · project foundation (theme, navigation, shared components) · Splash, Onboarding, session · Care schedule and Ownership transfer · MaintenanceTask and OwnershipTransfer tables |
 | Fatimah Almassari | Sign in, Sign up and Password reset · local accounts · User table · style guide and navigation map |
 | Shahad Al-Dossary | Home and warranty status logic · Search and filter · Warranty table · architecture section (M2) |
-| Munirah | Add warranty · Store and Receipt tables |
-| Rahaf | Warranty details and delete · Maintenance log · ServiceVisit table |
+| Munira Almugrin | Add warranty · Store and Receipt tables |
+| Rahaf Alghamdi | Warranty details and delete · Maintenance log · ServiceVisit table |
 | Sarah Al-Jabran | Profile, Edit profile and Notifications · Reminder table · database documentation (sections 4 and 6) |
 
 Full breakdown with commits and pull requests: [Contribution summary](docs/CONTRIBUTIONS.md).
