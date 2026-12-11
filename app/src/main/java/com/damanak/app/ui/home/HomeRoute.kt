@@ -14,7 +14,7 @@ fun HomeRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     HomeScreen(
-        userName = "شهد",
+        userName = uiState.userName,
         warranties = uiState.warranties,
         isOffline = false,
         onAddClick = onAddClick,

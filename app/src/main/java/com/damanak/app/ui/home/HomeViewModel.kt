@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.damanak.app.data.local.DamanakDatabase
 import com.damanak.app.data.repository.StoreRepository
+import com.damanak.app.data.repository.UserRepository
 import com.damanak.app.data.repository.WarrantyRepository
 import com.damanak.app.data.session.SessionManager
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 
 data class HomeUiState(
+    val userName: String = "",
     val warranties: List<WarrantyItem> = emptyList(),
     val isLoading: Boolean = true
 )
@@ -23,6 +25,7 @@ data class HomeUiState(
 class HomeViewModel(
     private val warrantyRepository: WarrantyRepository,
     private val storeRepository: StoreRepository,
+    private val userRepository: UserRepository,
     private val sessionManager: SessionManager
 ) : ViewModel() {
 
@@ -33,14 +36,23 @@ class HomeViewModel(
         } else {
             flowOf(emptyList())
         }
+        val userFlow = if (userId != null) {
+            userRepository.getUser(userId)
+        } else {
+            flowOf(null)
+        }
 
-        combine(warrantiesFlow, storeRepository.getAll()) { warranties, stores ->
+        combine(warrantiesFlow, storeRepository.getAll(), userFlow) { warranties, stores, user ->
             val storeMap = stores.associateBy { it.storeId }
             val items = warranties.map { warranty ->
                 val storeName = storeMap[warranty.storeId]?.name
                 warranty.toWarrantyItem(storeName)
             }.sortByUrgency()
+
+            val name = user?.fullName?.takeIf { it.isNotBlank() } ?: "شهد"
+
             HomeUiState(
+                userName = name,
                 warranties = items,
                 isLoading = false
             )
@@ -59,6 +71,7 @@ class HomeViewModel(
                 HomeViewModel(
                     WarrantyRepository(db.warrantyDao()),
                     StoreRepository(db.storeDao()),
+                    UserRepository(db.userDao()),
                     SessionManager(app)
                 )
             }
