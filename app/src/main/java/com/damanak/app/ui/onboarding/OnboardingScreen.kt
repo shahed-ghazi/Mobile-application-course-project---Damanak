@@ -60,15 +60,11 @@ fun OnboardingScreen(
             description = stringResource(R.string.onboarding_page1_description)
         ),
         OnboardingPage(
-            // TODO: Replace with final string for page 2 title
             title = stringResource(R.string.onboarding_page2_title),
-            // TODO: Replace with final string for page 2 description
             description = stringResource(R.string.onboarding_page2_description)
         ),
         OnboardingPage(
-            // TODO: Replace with final string for page 3 title
             title = stringResource(R.string.onboarding_page3_title),
-            // TODO: Replace with final string for page 3 description
             description = stringResource(R.string.onboarding_page3_description)
         )
     )
