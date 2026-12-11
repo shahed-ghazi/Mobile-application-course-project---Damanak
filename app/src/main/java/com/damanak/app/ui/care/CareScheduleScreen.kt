@@ -30,6 +30,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -72,12 +74,12 @@ fun CareScheduleRoute(
     CareScheduleScreen(
         uiState = uiState,
         onBack = onBack,
+        onCareTaskChange = viewModel::onCareTaskChange,
         onToggleDropdown = viewModel::toggleDropdown,
         onSelectInterval = viewModel::selectInterval,
         onAlertsChange = viewModel::setAlertsEnabled,
         onSave = {
-            viewModel.save()
-            onSaved()
+            viewModel.save(onSaved = onSaved)
         }
     )
 }
@@ -86,6 +88,7 @@ fun CareScheduleRoute(
 fun CareScheduleScreen(
     uiState: CareScheduleUiState,
     onBack: () -> Unit,
+    onCareTaskChange: (String) -> Unit,
     onToggleDropdown: () -> Unit,
     onSelectInterval: (CareInterval) -> Unit,
     onAlertsChange: (Boolean) -> Unit,
@@ -130,7 +133,7 @@ fun CareScheduleScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = uiState.deviceName,
+                            text = uiState.deviceName.ifBlank { stringResource(R.string.care_sample_device_name) },
                             style = TextStyle(
                                 fontFamily = CairoFontFamily,
                                 fontWeight = FontWeight.SemiBold,
@@ -140,7 +143,7 @@ fun CareScheduleScreen(
                         )
 
                         Text(
-                            text = uiState.careTask,
+                            text = uiState.careTask.ifBlank { stringResource(R.string.care_task_placeholder) },
                             style = TextStyle(
                                 fontFamily = CairoFontFamily,
                                 fontWeight = FontWeight.Normal,
@@ -172,6 +175,33 @@ fun CareScheduleScreen(
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    // Task title input
+                    OutlinedTextField(
+                        value = uiState.careTask,
+                        onValueChange = onCareTaskChange,
+                        label = {
+                            Text(
+                                text = stringResource(R.string.care_task_label),
+                                style = TextStyle(fontFamily = CairoFontFamily)
+                            )
+                        },
+                        placeholder = {
+                            Text(
+                                text = stringResource(R.string.care_task_placeholder),
+                                style = TextStyle(fontFamily = CairoFontFamily)
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Brown,
+                            unfocusedBorderColor = Neutral300,
+                            focusedLabelColor = Brown,
+                            unfocusedLabelColor = Neutral500
+                        )
+                    )
+
                     // Heading & Description
                     Column(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -435,6 +465,7 @@ fun CareScheduleScreenPreview() {
                 nextReminderDate = "٦ فبراير ٢٠٢٧"
             ),
             onBack = {},
+            onCareTaskChange = {},
             onToggleDropdown = {},
             onSelectInterval = {},
             onAlertsChange = {},

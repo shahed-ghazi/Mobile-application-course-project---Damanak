@@ -188,7 +188,7 @@ fun TransferScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = uiState.deviceName,
+                            text = uiState.deviceName.ifBlank { stringResource(R.string.transfer_sample_device_name) },
                             style = TextStyle(
                                 fontFamily = CairoFontFamily,
                                 fontWeight = FontWeight.SemiBold,
@@ -198,7 +198,7 @@ fun TransferScreen(
                         )
 
                         Text(
-                            text = uiState.deviceDetails,
+                            text = uiState.deviceDetails.ifBlank { stringResource(R.string.transfer_sample_device_details) },
                             style = TextStyle(
                                 fontFamily = CairoFontFamily,
                                 fontWeight = FontWeight.Normal,
