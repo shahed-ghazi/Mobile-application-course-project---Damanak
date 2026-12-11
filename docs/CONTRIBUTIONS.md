@@ -1,18 +1,15 @@
 # Individual Contribution Summary — Damanak (Group 4)
 
-Counts come from the commit history of `main` on 11 December 2026. **Commits** are each member's own commits, excluding merge commits; **merged PRs** are pull requests opened from that member's branches. Shared pull requests (for example #43, a joint upload) are listed under the member who opened the branch. Issue numbers are left for each member to fill in from the Project board.
+Counts come from the commit history of `main` on 11 December 2026. **Commits** are each member's own commits, excluding merge commits; **merged PRs** are pull requests opened from that member's branches. Shared pull requests (for example #43, a joint upload) are listed under the member who opened the branch.
 
-| Member | Role | Commits | Merged PRs | Issues |
-| --- | --- | --- | --- | --- |
-| Shahed Al-Harbi | Team lead, foundation and data setup | 14 | #8, #11, #24, #42, #47, #50, #51, #61, #63, #69 | [#__] |
-| Fatimah Almassari | Authentication and accounts | 7 | #12, #14, #31, #45, #55, #64 | [#__] |
-| Shahad Al-Dossary | Home, warranty status and search | 14 | #13, #32, #41, #48, #52, #57, #65 | [#__] |
-| Munirah | Add warranty | 7 | #34, #56, #62, #66 | [#__] |
-| Rahaf | Warranty details and service history | 7 | #33, #46, #54, #58, #60, #67 | [#__] |
-| Sarah Al-Jabran | Profile, notifications and reminders | 18 | #25, #27, #30, #44, #49, #53, #59, #68 | [#__] |
-
----
-
+| Member | Role | Commits | Merged PRs |
+| --- | --- | --- | --- |
+| Shahed Al-Harbi | Team lead, foundation and data setup | 14 | #8, #11, #24, #42, #47, #50, #51, #61, #63, #69 |
+| Fatimah Almassari | Authentication and accounts | 7 | #12, #14, #31, #45, #55, #64 |
+| Shahad Al-Dossary | Home, warranty status and search | 14 | #13, #32, #41, #48, #52, #57, #65 |
+| Munirah | Add warranty | 7 | #34, #56, #62, #66 |
+| Rahaf | Warranty details and service history | 7 | #33, #46, #54, #58, #60, #67 |
+| Sarah Al-Jabran | Profile, notifications and reminders | 18 | #25, #27, #30, #44, #49, #53, #59, #68 |
 ## Shahed Al-Harbi — Team lead, foundation and data setup
 
 - Created and managed the repository and Project board; reviewed and merged the team's pull requests
